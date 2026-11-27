@@ -13,6 +13,7 @@ export function getStaticPaths() {
 }
 
 const { product } = Astro.props;
+const isKiosk = product.slug === 'printnflow';
 const others = products.filter((p) => p.slug !== product.slug && !p.lowKey);
 
 const accent: Record<string, { text: string; ring: string; bg: string; border: string; glow: string }> = {
@@ -45,17 +46,21 @@ const ogCard = product.image
 const pageUrl = `${site.url}/products/${product.slug}/`;
 const productSchema = [
   {
-    '@type': 'SoftwareApplication',
+    '@type': isKiosk ? 'Product' : 'SoftwareApplication',
     '@id': `${pageUrl}#product`,
     name: product.name,
     alternateName: product.kicker,
     url: pageUrl,
     description: product.description,
-    applicationCategory: 'BusinessApplication',
-    operatingSystem: 'Web',
+    ...(isKiosk
+      ? { manufacturer: { '@id': `${site.url}/#organization` } }
+      : {
+          applicationCategory: 'BusinessApplication',
+          operatingSystem: 'Web',
+          publisher: { '@id': `${site.url}/#organization` },
+          author: { '@id': `${site.url}/#organization` },
+        }),
     ...(ogCard ? { image: new URL(ogCard.src, site.url).href } : {}),
-    publisher: { '@id': `${site.url}/#organization` },
-    author: { '@id': `${site.url}/#organization` },
   },
   {
     '@type': 'BreadcrumbList',
@@ -70,7 +75,7 @@ const productSchema = [
 ---
 
 <Base
-  title={product.name}
+  title={isKiosk ? `${product.name} | ${product.kicker}` : product.name}
   description={product.summary}
   ogType="product"
   ogImage={ogCard?.src ?? '/og.png'}
@@ -121,7 +126,7 @@ const productSchema = [
               </span>
             </div>
             {/* The lockup already spells the name; keep a real <h1> for search and screen readers. */}
-            <h1 class="sr-only">{product.name}</h1>
+            {!isKiosk && <h1 class="sr-only">{product.name}</h1>}
           </>
         ) : (
           <>
@@ -141,11 +146,21 @@ const productSchema = [
             </h1>
           </>
         )}
-        <p class:list={['reveal text-lg font-medium', a.text]} data-delay="1">{product.kicker}</p>
+        {isKiosk ? (
+          <h1 class="max-w-2xl font-display text-section font-semibold">{product.kicker}</h1>
+        ) : (
+          <p class:list={['reveal text-lg font-medium', a.text]} data-delay="1">{product.kicker}</p>
+        )}
         <p class="reveal max-w-2xl text-lg leading-relaxed text-muted" data-delay="2">{product.description}</p>
 
         <div class="reveal mt-2 flex flex-wrap gap-3" data-delay="3">
-          {product.lowKey && product.url ? (
+          {isKiosk ? (
+            <>
+              <Button href="/contact/?interest=printnflow#enquiry" size="lg" iconRight="arrow-right">Book a campus demo</Button>
+              <Button href="/brochures/printnflow-campus-kiosk.pdf" variant="secondary" size="lg">Campus brochure (PDF)</Button>
+              <Button href="https://www.instagram.com/reel/DdHh8a-B7Oh/" variant="ghost" size="lg">Watch the campus reel</Button>
+            </>
+          ) : product.lowKey && product.url ? (
             <Button href={product.url} size="lg" iconRight="external-link">Visit live</Button>
           ) : (
             <>
@@ -155,7 +170,9 @@ const productSchema = [
               )}
             </>
           )}
-          <Button href={`mailto:${site.email}`} variant="secondary" size="lg">Talk to us</Button>
+          {isKiosk && product.url
+            ? <a href={product.url} class="self-center text-sm text-muted underline">Visit the PrintnFlow website</a>
+            : <Button href={`mailto:${site.email}`} variant="secondary" size="lg">Talk to us</Button>}
         </div>
 
         {product.image && (

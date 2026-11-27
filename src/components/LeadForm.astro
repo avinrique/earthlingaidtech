@@ -26,7 +26,11 @@ interface Props {
 const { class: className = '' } = Astro.props;
 
 /* Service options come from the single source of truth, never from markup. */
-const serviceOptions = [...services.map((s) => s.title), 'Something else'];
+const serviceOptions = [
+  ...services.map(({ id, title }) => ({ id, title })),
+  { id: 'printnflow', title: 'PrintnFlow campus demo' },
+  { id: 'other', title: 'Something else' },
+];
 
 /* Budget bands in USD — the client list spans India, Nepal and Switzerland,
    so a single neutral currency beats a locale guess. "Not sure yet" is a real
@@ -150,7 +154,7 @@ const errCls = 'mt-1.5 text-sm text-amber';
               aria-describedby="lead-err-service"
             >
               <option value="">Select an area…</option>
-              {serviceOptions.map((s) => <option value={s}>{s}</option>)}
+              {serviceOptions.map((s) => <option value={s.title} data-interest={s.id}>{s.title}</option>)}
             </select>
             <Icon
               name="lucide:chevron-down"
@@ -283,6 +287,13 @@ const errCls = 'mt-1.5 text-sm text-amber';
   const form = document.getElementById('lead-form') as HTMLFormElement | null;
 
   if (form) {
+    const interest = new URLSearchParams(window.location.search).get('interest');
+    const service = form.querySelector<HTMLSelectElement>('#lead-service');
+    if (interest && service && !service.value) {
+      const match = Array.from(service.options).find(option => option.dataset.interest === interest);
+      if (match) service.value = match.value;
+    }
+
     /* Public by design: this is an API origin baked into a static bundle, not a
        secret. See .env.example. */
     const API_BASE = import.meta.env.PUBLIC_API_BASE ?? 'https://api.earthlingaidtech.com';

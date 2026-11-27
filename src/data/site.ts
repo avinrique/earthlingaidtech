@@ -327,17 +327,17 @@ export const products: Product[] = [
     status: 'Pilot · Live at BMSIT&M',
     url: 'https://printnflow.co.in',
     summary:
-      'The printing counter that never closes — students scan the kiosk’s QR code, upload from their phone, pay by UPI and collect their printout in about a minute. 1,000+ pages printed at BMSIT&M.',
+      'Students scan, upload a PDF and pay by UPI at a PrintnFlow campus kiosk. See the first installation at BMSIT&M in Bengaluru and request a demo for your college.',
     description:
-      'PrintnFlow is a self-service printing kiosk built for colleges. A student scans the QR code on the kiosk screen, uploads the document from their phone, picks copies and options, pays digitally and collects the printout — about a minute, with no queue, no cash and no staff involved. Between print jobs the screen doubles as a campus display for announcements and events. Our first kiosk has been running on the ground floor of the Sir M. V. Block at BMSIT&M, where it has printed 1,000+ pages for real students — and students and faculty have asked for more blocks.',
+      'Students scan the QR code, upload a PDF from their phone, choose their copies and pay by UPI. They can collect their pages at the kiosk in about a minute. Our first installation is on the ground floor of the Sir M. V. Block at BMSIT&M in Bengaluru. PrintnFlow has printed more than 10,000 pages to date.',
     features: [
       { title: 'Scan, upload, pay, collect', body: 'Scan the QR on the kiosk, choose the PDF on your phone, pick copies and print options, pay by UPI and collect. The screen guides every step, and documents are released only at the kiosk for the student who sent them.' },
       { title: 'Honest, monitored printing', body: 'Progress is shown page by page, and paper-out or a jam appears on screen immediately instead of failing silently. Every order is recorded, with usage and uptime visible to the administration.' },
       { title: 'Runs on its own', body: 'A colour laser printer that prints up to 1,000 pages at one refill, at a running cost of about 45–60 paise a page. The college owns the kiosk, sets its own per-page rates and keeps the printing revenue.' },
-      { title: 'Proven, then scaled', body: '1,000+ pages printed by students at BMSIT&M. Colleges can start with one kiosk at a busy spot, review real usage and feedback, then extend to more blocks, the library and hostels on one platform.' },
+      { title: 'Start with one location', body: 'Colleges can start with one kiosk at a busy spot, review real usage and feedback, then extend to more blocks, the library and hostels on one platform.' },
     ],
     highlights: ['BMS Institute of Technology & Management (BMSIT&M)'],
-    chips: ['1,000+ pages printed', '~1 min scan to print', 'UPI · no cash', 'No staff needed'],
+    chips: ['10,000+ pages printed', '~1 min scan to print', 'UPI · no cash', 'No staff needed'],
     image: {
       src: '/images/products/printnflow/kiosk-students.jpg',
       alt: 'Four students next to the PrintnFlow kiosk at BMSIT&M, one holding a freshly printed document',

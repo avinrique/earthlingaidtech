@@ -51,6 +51,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
               </div>
               <h2 class="mt-6 text-section" data-split>{s.title}</h2>
               <p class="reveal mt-4 max-w-md text-lg leading-relaxed text-muted" data-delay="2">{s.summary}</p>
+              {s.id === 'software' && <a href="/services/custom-software-development/" class="mt-5 inline-block text-accent underline">Explore custom software development</a>}
             </div>
 
             <div class={flip ? 'lg:order-1' : ''}>

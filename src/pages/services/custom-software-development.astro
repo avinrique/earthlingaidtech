@@ -1,0 +1,43 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import Button from '@/components/Button.astro';
+
+const description = 'Custom software development for businesses and colleges in Bengaluru. Discuss internal tools, CRM and ERP workflows, dashboards and integrations with Earthling Aidtech.';
+---
+
+<Base title="Custom Software Development in Bengaluru" description={description}>
+  <PageHeader
+    eyebrow="Software consulting · Bengaluru"
+    title="Custom software for businesses and colleges"
+    subtitle="Show us a task your team repeats every day. We’ll work through who does it, which systems they use and what a first working version would need to do."
+  >
+    <Button href="/contact/?interest=software#enquiry" iconRight="arrow-right">Discuss your workflow</Button>
+  </PageHeader>
+
+  <section class="container-app py-16 md:py-24">
+    <h2 class="text-section">What does your team spend time doing by hand?</h2>
+    <div class="mt-8 grid gap-6 md:grid-cols-2">
+      <article class="rounded-2xl border border-line bg-surface/30 p-7">
+        <h3 class="text-xl">Following up on enquiries</h3>
+        <p class="mt-3 leading-relaxed text-muted">When enquiries arrive through a form and a spreadsheet, it can be hard to see who owes a customer a reply. We can build a CRM workflow that assigns each enquiry, shows its history and flags the next follow-up.</p>
+      </article>
+      <article class="rounded-2xl border border-line bg-surface/30 p-7">
+        <h3 class="text-xl">Moving records between systems</h3>
+        <p class="mt-3 leading-relaxed text-muted">If staff copy the same records into an ERP and then into a weekly report, we can look at the APIs or exports you already have and build an import, an approval step or a dashboard around them.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="border-t border-line">
+    <div class="container-app py-16 md:py-24">
+      <div class="max-w-2xl">
+        <h2 class="text-section">A tool we built for our own workshops</h2>
+        <p class="mt-4 text-lg leading-relaxed text-muted">After a workshop, our team still had to write the event report. We built the Newsletter &amp; Article Creator to turn event details into a first draft in minutes. A department can use the same approach when it covers a seminar or campus event.</p>
+        <a href="/products/newsletter/" class="mt-4 inline-block text-accent underline">See the Newsletter &amp; Article Creator</a>
+        <p class="mt-10 mb-4 text-body">Have a similar bottleneck? Tell us what your staff do today and what they need at the end.</p>
+        <Button href="/contact/?interest=software#enquiry" iconRight="arrow-right">Talk to our engineering team</Button>
+      </div>
+    </div>
+  </section>
+</Base>
