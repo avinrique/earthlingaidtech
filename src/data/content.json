@@ -143,6 +143,24 @@
       "logo": null,
       "sort_order": 15,
       "active": true
+    },
+    {
+      "id": 17,
+      "name": "Aarohan Bharat Trust",
+      "note": "NGO",
+      "url": "https://aarohanbharattrust.org/",
+      "logo": null,
+      "sort_order": 16,
+      "active": true
+    },
+    {
+      "id": 18,
+      "name": "EAS CRM",
+      "note": "Lead management",
+      "url": null,
+      "logo": null,
+      "sort_order": 17,
+      "active": true
     }
   ],
   "settings": {
