@@ -88,12 +88,12 @@ const SHADES: Record<string, {
   logo: number[]; big: number[]; air?: number[]; line: number; lineGain: number; deep: number[];
   wait: number; orb: number; gloss: number; cells: number; etch: number; calm: number;
 }> = {
-  outer: { logo: [0x333c4d, 0x222935, 0x161b24], big: [0x252c38, 0x1a2029, 0x11151c], air: [0x2f394a, 0x212a37, 0x161c26], line: BLUE, lineGain: 1, deep: [150, 250], wait: 1.3, orb: 0.22, gloss: 0.42, cells: 10, etch: 0.3, calm: 0.5 },
-  middle: { logo: [0x7188a4, 0x4b5d76, 0x334158], big: [0x2b3649, 0x1c2535, 0x121825], line: 0x6fb4ff, lineGain: 0.9, deep: [56, 95], wait: 0.0, orb: 0.14, gloss: 0.4, cells: 8, etch: 0.5, calm: 0.3 },
+  outer: { logo: [0x262b33, 0x1f2d41, 0x13161c], big: [0x252c38, 0x1a2029, 0x11151c], air: [0x2f394a, 0x212a37, 0x161c26], line: BLUE, lineGain: 1, deep: [150, 250], wait: 1.3, orb: 0.22, gloss: 0.42, cells: 10, etch: 0.3, calm: 0.5 },
+  middle: { logo: [0x4d6688, 0x2a3850, 0x151d2f], big: [0x2b3649, 0x1c2535, 0x121825], line: 0x6fb4ff, lineGain: 0.9, deep: [56, 95], wait: 0.0, orb: 0.14, gloss: 0.4, cells: 8, etch: 0.5, calm: 0.3 },
   // Presenting, the core is midnight sapphire (0x294685 over 0x0a1c3d, dimmed to ~0.6): the
   // tones below are that, allowing for the falloff and key light that are added on top.
   // In flight it keeps the brand blue (`air`) and only darkens as its photos come up.
-  core: { logo: [0x8ac3ff, 0x3f92ff, 0x2670de], big: [0x132244, 0x0e1a38, 0x0a142c], air: [0x2a4f9a, 0x1f3f80, 0x173062], line: 0xcfe6ff, lineGain: 0.42, deep: [46, 74], wait: -0.42, orb: 0.8, gloss: 0.42, cells: 6, etch: 1.7, calm: 0 },
+  core: { logo: [0x2a6aff, 0x1556f2, 0x0937b8], big: [0x132244, 0x0e1a38, 0x0a142c], air: [0x2a4f9a, 0x1f3f80, 0x173062], line: 0xcfe6ff, lineGain: 0.42, deep: [46, 74], wait: -0.42, orb: 0.8, gloss: 0.42, cells: 6, etch: 1.7, calm: 0 },
 };
 
 /** Bloom strength at rest. Only light above white reaches it. */
@@ -466,6 +466,10 @@ export function createLook(canvas: HTMLCanvasElement, shots: Shot[][]): Look {
         const big = p.away * smoothstep(i === 2 ? 90 : 130, i === 2 ? 200 : 240, sizePx);
         const deep = p.away * smoothstep(shade.deep[0], shade.deep[1], sizePx);
         const photo = s.photo[i];
+        // Seated in the assembled logo: solid, matte faces in the mark's own colours, as on the
+        // original site. The soft reflection, the glow at the edges and the core's light on its
+        // neighbours all stand back, so the mark reads crisp; the running lights carry the shine.
+        const crisp = s.logo * (1 - p.away);
         // Small, out of the logo and not presenting: waiting at the presenter's shoulder.
         const wait = away * (1 - photo) * (1 - smoothstep(75, 135, sizePx));
 
@@ -482,20 +486,20 @@ export function createLook(canvas: HTMLCanvasElement, shots: Shot[][]): Look {
         // with nothing on it, the outline steps back so the piece reads as a solid thing and not
         // as a drawing of one.
         u.uLine.value = shade.lineGain * (0.85 + 0.9 * surge) * (1 - 0.22 * photo) * (1 - 0.3 * wait) * (1 - 0.2 * big * (1 - photo));
-        u.uGlow.value = (i === 2 ? 0.06 - 0.025 * deep : 0.13 + 0.02 * big) * (1 + 0.8 * surge) * (1 - 0.42 * photo);
+        u.uGlow.value = (i === 2 ? 0.06 - 0.025 * deep : 0.13 + 0.02 * big) * (1 + 0.8 * surge) * (1 - 0.42 * photo) * (1 - 0.65 * crisp);
         u.uReach.value = 1 - 0.45 * photo;
         u.uScreen.value = photo;
-        u.uGloss.value = shade.gloss * (0.45 + 0.55 * Math.max(deep, wait));
+        u.uGloss.value = shade.gloss * (0.45 + 0.55 * Math.max(deep, wait)) * (1 - 0.8 * crisp);
         u.uCentre.value.set(g.position.x, g.position.y, g.position.z, p.side * s.scale[i]);
-        u.uCoreCol.value.copy(coreCol).multiplyScalar(i === 2 ? 0 : 1);
+        u.uCoreCol.value.copy(coreCol).multiplyScalar(i === 2 ? 0 : 1 - 0.8 * crisp);
 
         // Light held inside. The core's is its heart; the notched pieces keep a little in the
         // hollow of the notch while they wait, so they read as glass and not as outlines.
         if (i === 2) {
           u.uOrb.value.set(g.position.x, g.position.y, g.position.z, p.side * s.scale[i]);
-          const gain = (1.05 + 0.1 * breathe + 0.5 * surge + 1.3 * land) * s.logo + shade.orb * wait;
+          const gain = (0.2 + 0.08 * breathe + 0.5 * surge + 1.3 * land) * s.logo + shade.orb * wait;
           u.uOrbCol.value.copy(orbCol).lerp(orbHot, 0.5 * land).multiplyScalar(gain * (1 - coreDeep));
-          u.uShade.value = 0.48 * (1 - coreDeep);
+          u.uShade.value = 0.48 * (1 - coreDeep) * (1 - 0.7 * crisp);
         } else {
           v1.setScalar(p.side / 2 - p.notch * 0.6).multiplyScalar(s.scale[i]).applyQuaternion(g.quaternion).add(g.position);
           u.uOrb.value.set(v1.x, v1.y, v1.z, 0.8 * p.notch * s.scale[i]);
