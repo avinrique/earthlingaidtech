@@ -14,7 +14,7 @@
  *   [data-stack]          sticky product cards that recede as the next one slides over
  *   [data-steps]          process steps whose rules fill in sequence as you scroll
  *   [data-parallax]       image that drifts inside its frame
- *   [data-hero]           hero copy lifts away / brand mark leans as you scroll and point
+ *   [data-hero]           hero copy lifts away as you scroll (the 3D logo is scripts/journey)
  *   [data-scrub]          statement text whose words light up as it scrolls through
  *   [data-clip]           photo that wipes open and settles as it enters
  *   [data-zoom]           hero screenshot that grows to full size as it scrolls up
@@ -62,6 +62,12 @@ function smoothScroll() {
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((time) => lenis.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
+  // The homepage logo (scripts/journey) reads slot positions every frame and must do so after
+  // Lenis has moved the page in that same frame. It listens for this to queue itself behind us.
+  document.dispatchEvent(new Event('motion:ready'));
+  // When that script switches the page between chapters and cards it moves the page itself, to
+  // keep the reader's place. Carry on from there instead of gliding back to the old target.
+  document.addEventListener('motion:jump', () => lenis.scrollTo(window.scrollY, { immediate: true, force: true }));
 }
 
 /* ---- Headings: words rise out of a line mask. The hero gets a per-character 3D flip. ---- */
@@ -160,35 +166,19 @@ function counters() {
   });
 }
 
-/* ---- Hero: copy drifts up and fades as it scrolls away; the brand mark leans after the
-   pointer and grows slightly on the way out. ---- */
+/* ---- Hero: copy drifts up and fades as it scrolls away, and the wave sinks with it. The brand
+   mark is not touched here: the 3D logo (scripts/journey) does its own leaning and travelling. ---- */
 function hero() {
   const root = document.querySelector<HTMLElement>('[data-hero]');
   if (!root) return;
   const copy = root.querySelector<HTMLElement>('[data-hero-copy]');
-  const mark = root.querySelector<HTMLElement>('[data-hero-mark]');
   const wave = root.querySelector<HTMLElement>('[data-wave]');
 
   const scrub = { trigger: root, start: 'top top', end: 'bottom top', scrub: true };
   if (copy) gsap.to(copy, { yPercent: -18, opacity: 0.15, ease: 'none', scrollTrigger: scrub });
-  if (mark) gsap.to(mark, { y: 80, scale: 1.12, ease: 'none', scrollTrigger: { ...scrub } });
   // fromTo, not to: the canvas starts at opacity 0 (it fades in once WebGL draws), and a `to`
   // would record that 0 as its start value and pin the wave invisible at the top of the page.
   if (wave) gsap.fromTo(wave, { yPercent: 0, opacity: 1 }, { yPercent: 12, opacity: 0.35, ease: 'none', scrollTrigger: { ...scrub } });
-
-  if (mark && finePointer) {
-    gsap.set(mark, { transformPerspective: 900 });
-    const rx = gsap.quickTo(mark, 'rotationX', { duration: 0.9, ease: 'power3.out' });
-    const ry = gsap.quickTo(mark, 'rotationY', { duration: 0.9, ease: 'power3.out' });
-    root.addEventListener('pointermove', (e) => {
-      const r = root.getBoundingClientRect();
-      const nx = (e.clientX - r.left) / r.width - 0.5;
-      const ny = (e.clientY - r.top) / r.height - 0.5;
-      ry(nx * 16);
-      rx(-ny * 12);
-    });
-    root.addEventListener('pointerleave', () => { rx(0); ry(0); });
-  }
 }
 
 /* ---- Kinetic type: rows drift continuously; scrolling pushes them faster and skews them,

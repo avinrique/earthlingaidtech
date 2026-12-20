@@ -410,6 +410,28 @@ export const products: Product[] = [
   },
 ];
 
+/* ---- Homepage logo journey: the two pictures each featured product's cube carries, keyed by
+   product id. Each is cropped square on the cube: `zoom` 1 takes the largest square that fits,
+   2 a square half that size; `focus` slides that square across the picture (0..1 from the left /
+   top). A face is only about 280 px wide, so crop to what should be readable at that size. The
+   caption shows under the cube while that picture faces the reader. ---- */
+export type JourneyShot = { src: string; caption: string; focus?: [number, number]; zoom?: number };
+
+export const journeyShots: Record<string, JourneyShot[]> = {
+  prepzer0: [
+    { src: '/images/products/prepzer0/dashboard.jpg', caption: 'Examiner dashboard', focus: [0.9, 0.26], zoom: 1.8 },
+    { src: '/images/products/prepzer0/bgs-lab-1.jpg', caption: 'Placement test at BGSCET', focus: [0.45, 0.5] },
+  ],
+  curio: [
+    { src: '/images/products/twiddle-labs/site-home.jpg', caption: 'A module, rebuilt', focus: [0.156, 0.56], zoom: 1.25 },
+    { src: '/images/products/twiddle-labs/site-home.jpg', caption: 'A live circuit scene', focus: [0.843, 0.64], zoom: 1.12 },
+  ],
+  printflow: [
+    { src: '/images/products/printnflow/kiosk-students.jpg', caption: 'The kiosk at BMSIT&M', focus: [0.5, 0.5] },
+    { src: '/images/products/printnflow/kiosk-scan.jpg', caption: 'Scan to print', focus: [0.6, 0.4] },
+  ],
+};
+
 /* ---- Twiddle Labs course catalog (product was called Curio; mirrors twiddlelab src/lib/courses.ts) ---- */
 export type CurioCourse = {
   slug: string;

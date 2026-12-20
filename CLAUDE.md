@@ -28,6 +28,7 @@ npm run dev        # dev server at :4321
 npm run build      # static build → dist/
 npm run preview    # preview the built site
 node scripts/gen-images.mjs   # regenerate public/og.png + icon-apple.png
+node scripts/gen-logo-still.mjs  # regenerate the hero's still of the 3D logo (see the file header)
 ```
 
 ## Conventions
@@ -43,7 +44,7 @@ node scripts/gen-images.mjs   # regenerate public/og.png + icon-apple.png
   on desktop) is lazy-loaded by `Base.astro` and never for reduced motion. Effects are opt-in by
   attribute: `data-split` (heading words rise; `="hero"` = per-letter 3D), `data-count` (number
   counts up), `data-tilt` (pointer tilt + glare; set `--tilt-tone`), `data-magnetic`,
-  `data-kinetic` (velocity-driven type rows), `data-stack-item` (homepage sticky product deck),
+  `data-kinetic` (velocity-driven type rows), `data-stack-item` (sticky product deck on /products/),
   `data-steps`, `data-parallax`, `data-scrub` (words light up with scroll), `data-clip` (photo
   wipe-in), `data-zoom` (screenshot straightens on scroll), `data-drift` (sliding outline word),
   `data-nav` (header hover pill). Also a pointer light (`.cursor-light`) and cross-page View
@@ -53,6 +54,22 @@ node scripts/gen-images.mjs   # regenerate public/og.png + icon-apple.png
   phones too. Drop it in anywhere with `<WaveField class="absolute …" />` (gating lives there);
   used by the home hero, every PageHeader, product pages and the 404.
 - Brand mark: `src/components/CubeLogo.astro` (three nested isometric cubes; inner cube blue).
+- Homepage logo journey: `components/sections/LogoJourney.astro` wraps the hero and the three
+  featured products. On capable desktops (wide screen, mouse, WebGL2, no reduced motion; the gate
+  is an inline script at the top of that file, which sets `.journey-on` on `<html>` before first
+  paint) one pinned full-viewport canvas draws the logo as three real 3D pieces
+  (`src/scripts/journey/`): `geometry.ts` builds the pieces, `look.ts` owns how they are drawn
+  (materials, glow, the lights running along the edges, photos on the faces), `index.ts` owns
+  where they go. The pieces fly between boxes marked `data-journey-slot` (hero logo → one per
+  product, `data-piece="0|1|2"` → logo again), so moving a slot in the markup moves the logo; no
+  pixel offsets anywhere. Utilities prefixed `journey:` apply only in that mode. Everywhere else
+  (phones, tablets, reduced motion, no WebGL, a machine too slow to keep up) the same markup is
+  the hero with a still of the 3D logo plus ordinary product cards. The still
+  (`src/assets/images/brand/logo-3d.webp`) and the corner positions its CSS lights follow
+  (`src/data/logo-still.json`) are rendered from the live scene by `scripts/gen-logo-still.mjs`:
+  run it again after changing how the 3D logo looks, or the two will drift apart. The pictures
+  each cube carries are `journeyShots` in `src/data/site.ts`. three.js is loaded only for this
+  and is pinned to a patch range because `journey/bloom.ts` leans on its bloom pass internals.
 - Header (`components/Header.astro`) has a working mobile menu + scroll-aware chrome.
 
 ## Deploy

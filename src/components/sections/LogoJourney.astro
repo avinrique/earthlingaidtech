@@ -1,0 +1,341 @@
+---
+/**
+ * LogoJourney — the top of the homepage: the hero, then the three featured products, tied
+ * together by the 3D logo (scripts/journey).
+ *
+ * One markup, two presentations:
+ *   - Default (phones, touch, reduced motion, no WebGL, no JS): the hero with a still of the 3D logo,
+ *     then each product as an ordinary card with its photo.
+ *   - `.journey-on` (set on <html> below, before first paint, on capable devices): each product
+ *     becomes a tall chapter whose content pins to the screen. The photo is hidden because the
+ *     logo's cube carries it instead; the box it occupied becomes the slot the cube flies to.
+ *     Utilities prefixed `journey:` apply only in this mode.
+ */
+import { Icon } from 'astro-icon/components';
+import { Picture, getImage } from 'astro:assets';
+import Hero from './Hero.astro';
+import SectionHeading from '../SectionHeading.astro';
+import Button from '../Button.astro';
+import { asset } from '@/lib/images';
+import { products, journeyShots, type Product } from '@/data/site';
+
+const showcased = products.filter((p) => !p.lowKey);
+const featured = showcased.filter((p) => p.image).slice(0, 3);
+const rest = showcased.filter((p) => !featured.includes(p));
+
+// Photos for the cube faces. A face is under 300 CSS px and shows a square crop, so each file is
+// sized for that crop to come out about 720 px (more when the crop is a zoom into part of the
+// picture), up to 1600 px wide and never larger than the original.
+const shots = await Promise.all(
+  featured.map((p) =>
+    Promise.all(
+      (journeyShots[p.id] ?? []).map(async (s) => {
+        const source = asset(s.src);
+        const aspect = source.width / source.height;
+        const width = Math.min(source.width, 1600, Math.ceil(720 * Math.max(1, s.zoom ?? 1) * Math.max(1, aspect)));
+        return {
+          src: (await getImage({ src: source, width, format: 'webp', quality: 80 })).src,
+          focus: s.focus,
+          zoom: s.zoom,
+        };
+      }),
+    ),
+  ),
+);
+
+// Full class strings so Tailwind can see them.
+const tone: Record<Product['accent'], { text: string; pill: string; tile: string; hover: string; glow: string }> = {
+  accent: { text: 'text-accent', pill: 'border-accent/30 bg-accent/10 text-accent', tile: 'bg-accent/10 ring-accent/30', hover: 'hover:border-accent/40', glow: 'rgba(74,158,255,0.20)' },
+  teal: { text: 'text-teal', pill: 'border-teal/30 bg-teal/10 text-teal', tile: 'bg-teal/10 ring-teal/30', hover: 'hover:border-teal/40', glow: 'rgba(45,212,191,0.18)' },
+  violet: { text: 'text-violet', pill: 'border-violet/30 bg-violet/10 text-violet', tile: 'bg-violet/10 ring-violet/30', hover: 'hover:border-violet/40', glow: 'rgba(167,139,250,0.18)' },
+  amber: { text: 'text-amber', pill: 'border-amber/30 bg-amber/10 text-amber', tile: 'bg-amber/10 ring-amber/30', hover: 'hover:border-amber/40', glow: 'rgba(251,191,36,0.16)' },
+};
+---
+
+{/* Decide the mode before anything paints, so the page never reflows from cards to chapters.
+    The test is kept on window so the module script below can run it again if the window grows. */}
+<script is:inline>
+  window.__journeyGate = function () {
+    var c = navigator.connection || {};
+    var ok =
+      matchMedia('(min-width: 1024px) and (min-height: 600px) and (hover: hover) and (pointer: fine)').matches &&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+      !c.saveData &&
+      !/(^|-)2g$/.test(c.effectiveType || '') &&
+      (navigator.hardwareConcurrency || 8) >= 4 &&
+      (navigator.deviceMemory || 8) >= 4;
+    if (!ok) return false;
+    try {
+      // A real GPU only: software rendering draws this scene at two frames a second.
+      var gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+      if (!gl) return false;
+      // The scene is drawn into a float buffer first.
+      if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) return false;
+      var info = gl.getExtension('WEBGL_debug_renderer_info');
+      var name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '');
+      var lose = gl.getExtension('WEBGL_lose_context');
+      if (lose) lose.loseContext();
+      return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+    } catch (e) {
+      return false;
+    }
+  };
+  if (window.__journeyGate()) document.documentElement.classList.add('journey-on');
+</script>
+
+<div data-journey data-shots={JSON.stringify(shots)}>
+  {/* The canvas: one screen tall, pinned for the length of the journey, and taking up no room
+      in the flow (the negative margin). z-10 puts it over section backdrops and under copy. */}
+  <div class="pointer-events-none sticky top-0 z-10 -mb-[100vh] hidden h-screen journey:block" aria-hidden="true">
+    <canvas class="block size-full opacity-0" data-journey-canvas></canvas>
+  </div>
+
+  <Hero />
+
+  <section id="products">
+    <div class="container-app pt-20 md:pt-28 journey:relative journey:z-20">
+      <SectionHeading
+        eyebrow="Products"
+        title="Things we've <span class='text-accent'>shipped</span>"
+        subtitle="A product company at heart — an exam platform live in classrooms, interactive courses for colleges, and hardware on the bench."
+      />
+    </div>
+
+    <div class="mt-14 flex flex-col gap-5 journey:mt-0 journey:gap-0">
+      {featured.map((p, i) => {
+        const t = tone[p.accent];
+        const caps = journeyShots[p.id] ?? [];
+        return (
+          <article class="journey:h-[190vh]" data-journey-chapter>
+            <div class="journey:sticky journey:top-0 journey:flex journey:h-screen journey:items-center journey:pt-16">
+              <div class="container-app">
+                <div class:list={['group relative flex flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)] transition-colors duration-300 lg:grid lg:grid-cols-[1.1fr_1fr] journey:grid-cols-2 journey:items-center journey:gap-x-16 journey:overflow-visible journey:rounded-none journey:border-0 journey:bg-transparent journey:shadow-none', t.hover]}>
+                  {/* Photo in card mode. In journey mode this is the box the cube flies to: the photo
+                      keeps the place until the 3D scene is drawing, then steps aside (styles below).
+                      It sits in the right-hand column in every chapter, under the hero logo, so the
+                      logo runs down one rail and never passes behind the copy. */}
+                  <div class="relative lg:h-full journey:order-2">
+                    <div
+                      class="relative aspect-[16/9] overflow-hidden border-b border-line bg-white/[0.02] lg:aspect-auto lg:h-full lg:border-r lg:border-b-0 journey:mx-auto journey:aspect-square journey:h-auto journey:max-h-[68vh] journey:w-full journey:max-w-[34rem] journey:overflow-visible journey:border-0 journey:bg-transparent"
+                      data-journey-slot
+                      data-piece={i}
+                    >
+                      <div
+                        class="pointer-events-none absolute inset-[6%] hidden rounded-full opacity-60 blur-3xl journey:block"
+                        style={`background:radial-gradient(closest-side,${t.glow},transparent)`}
+                        aria-hidden="true"
+                      ></div>
+                      <Picture
+                        src={asset(p.image!.src)}
+                        alt={p.image!.alt}
+                        formats={['avif', 'webp']}
+                        widths={[480, 720, 960, 1280]}
+                        sizes="(min-width: 1024px) 640px, 100vw"
+                        loading="lazy"
+                        decoding="async"
+                        class="relative size-full object-cover object-left-top transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.04] journey:rounded-2xl journey:transition-none journey:group-hover:scale-100"
+                      />
+                      <span class="absolute top-5 left-5 rounded-full border border-white/10 bg-canvas/70 px-3 py-1 font-mono text-[0.62rem] uppercase tracking-[0.14em] text-body backdrop-blur-md journey:hidden">
+                        {String(i + 1).padStart(2, '0')} / {String(featured.length).padStart(2, '0')}
+                      </span>
+                      {/* The cube is drawn on a canvas that takes no clicks; this makes it one. */}
+                      <a
+                        href={`/products/${p.slug}/`}
+                        class="absolute inset-0 z-20 hidden journey:block"
+                        tabindex="-1"
+                        aria-hidden="true"
+                      ></a>
+                    </div>
+                    {caps.length > 0 && (
+                      <p class="shot-caps pointer-events-none absolute inset-x-0 -bottom-9 text-center font-mono text-[0.68rem] uppercase tracking-[0.18em] text-faint" aria-hidden="true">
+                        {caps.slice(0, 2).map((c) => <span>{c.caption}</span>)}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Positioned only in journey mode (to sit above the canvas). In card mode it
+                      must stay unpositioned so the title's stretched link covers the photo too. */}
+                  <div class="flex flex-1 flex-col p-7 lg:p-10 journey:relative journey:z-20 journey:p-0">
+                    <p class="hidden font-mono text-xs uppercase tracking-[0.2em] text-faint journey:mb-6 journey:block" aria-hidden="true">
+                      {String(i + 1).padStart(2, '0')} / {String(featured.length).padStart(2, '0')}
+                    </p>
+                    <div class="flex items-center gap-3.5">
+                      <div class:list={['grid size-12 shrink-0 place-items-center rounded-xl ring-1 ring-inset', p.logo ? 'bg-white/[0.03] ring-line-strong' : t.tile]}>
+                        {p.logo
+                          ? <img src={p.logo} alt="" width="30" height="30" class="size-[30px]" />
+                          : <Icon name={`lucide:${p.icon}`} class:list={['size-6', t.text]} aria-hidden="true" />}
+                      </div>
+                      <span class:list={['rounded-full border px-3 py-1 font-mono text-[0.62rem] uppercase tracking-[0.14em]', t.pill]}>
+                        {p.status}
+                      </span>
+                    </div>
+                    <h3 class="mt-6 font-display text-3xl font-semibold leading-tight text-ink lg:text-[2.4rem] journey:text-section">
+                      <a href={`/products/${p.slug}/`} class="after:absolute after:inset-0 journey:after:hidden">{p.name}</a>
+                    </h3>
+                    <p class:list={['mt-1.5 text-sm font-medium journey:text-base', t.text]}>{p.kicker}</p>
+
+                    <p class="mt-5 text-[1rem] leading-relaxed text-muted journey:max-w-[32rem] journey:text-lg">{p.summary}</p>
+
+                    {(p.chips ?? p.highlights ?? []).length > 0 && (
+                      <div class="mt-6 flex flex-wrap gap-2">
+                        {(p.chips ?? p.highlights ?? []).map((h) => (
+                          <span class="rounded-lg border border-line bg-white/[0.02] px-2.5 py-1 text-xs text-body">{h}</span>
+                        ))}
+                      </div>
+                    )}
+
+                    <a
+                      href={`/products/${p.slug}/`}
+                      class:list={['mt-auto inline-flex items-center gap-2 pt-7 font-medium', t.text]}
+                      tabindex="-1"
+                      aria-hidden="true"
+                    >
+                      Explore {p.name}
+                      <Icon name="lucide:arrow-right" class="size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+
+    {/* Everything else, and where the logo comes back together. */}
+    <div class="container-app mt-5 pb-20 md:pb-28 journey:mt-0 journey:pt-10">
+      <div class="journey:grid journey:grid-cols-2 journey:items-center journey:gap-x-16">
+        <div class="grid gap-5 sm:grid-cols-2 journey:relative journey:z-20 journey:grid-cols-1">
+          {rest.map((p, i) => {
+            const t = tone[p.accent];
+            return (
+              <a
+                href={`/products/${p.slug}/`}
+                class="reveal group relative flex flex-col rounded-3xl border border-line bg-surface/40 p-7 transition-all duration-300 hover:-translate-y-1 hover:border-line-strong"
+                style={`--tilt-tone: var(--color-${p.accent})`}
+                data-delay={String((i % 3) + 1)}
+                data-tilt
+              >
+                <div class="flex items-center justify-between gap-3">
+                  <div class:list={['grid size-11 place-items-center rounded-xl ring-1 ring-inset', t.tile]}>
+                    <Icon name={`lucide:${p.icon}`} class:list={['size-5', t.text]} aria-hidden="true" />
+                  </div>
+                  <span class="font-mono text-[0.6rem] uppercase tracking-[0.14em] text-faint">{p.status}</span>
+                </div>
+                <h3 class="mt-5 text-lg">{p.name}</h3>
+                <p class:list={['mt-0.5 text-sm font-medium', t.text]}>{p.kicker}</p>
+                <p class="mt-3 text-[0.93rem] leading-relaxed text-muted">{p.summary}</p>
+                <span class="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-medium text-body transition-colors group-hover:text-ink">
+                  Learn more
+                  <Icon name="lucide:arrow-right" class="size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                </span>
+              </a>
+            );
+          })}
+          <div class="hidden journey:block">
+            <Button href="/products/" variant="secondary" size="lg" iconRight="arrow-right">All products</Button>
+          </div>
+        </div>
+        <div class="mx-auto hidden aspect-square w-full max-w-[26rem] journey:block" data-journey-slot aria-hidden="true"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<style>
+  /* Journey mode, before the 3D scene has drawn: the product photo holds the cube's place.
+     Once the scene is up it is removed outright, so a lazy photo further down is never fetched
+     for nothing. (The hero's still is not a chapter: CubeModel fades that one itself.) */
+  :global(html.journey-on [data-journey-ready] [data-journey-chapter] [data-journey-slot] img) { display: none; }
+
+  /* Under the cube: the caption of whichever photo faces the reader. scripts/journey sets
+     --shot (0 = first photo, 1 = second) and --here (1 while the cube is in its slot, 0 once it
+     has left), so the caption goes with the cube instead of being run over by the next one. */
+  .shot-caps { display: none; }
+  :global(html.journey-on) .shot-caps { display: grid; opacity: var(--here, 0); }
+  .shot-caps > span { grid-area: 1 / 1; }
+  /* One fades fully out before the other fades in, so the two never overprint. */
+  .shot-caps > span:first-child { opacity: clamp(0, calc(1 - 2 * var(--shot, 0)), 1); }
+  .shot-caps > span:last-child:not(:first-child) { opacity: clamp(0, calc(2 * var(--shot, 0) - 1), 1); }
+</style>
+
+<script>
+  /**
+   * Loads the 3D scene where the inline gate above switched the layout over, and keeps the two
+   * in step afterwards:
+   *   - the window drops below the layout's minimum size  -> cards, scene paused; back again -> scene
+   *   - the window was too small at load and grows (and the reader is still at the top, so the
+   *     page can change length without the content jumping) -> switch over and load the scene
+   *   - the chunk fails, WebGL fails or is lost, or the device cannot hold a frame rate -> cards
+   *     for the rest of the visit, rather than tall empty chapters
+   */
+  const root = document.querySelector<HTMLElement>('[data-journey]');
+  const html = document.documentElement;
+  const size = window.matchMedia('(min-width: 1024px) and (min-height: 600px)');
+  const gate = (window as Window & { __journeyGate?: () => boolean }).__journeyGate;
+  let journey: { setEnabled(on: boolean): void } | null = null;
+  let loading = false;
+  let failed = false;
+
+  /**
+   * Switches between chapters and cards without losing the reader's place. The page changes
+   * length by several screens when it does, so whatever was in the middle of the window is put
+   * back: a product is brought to the top (its card under the header, or its chapter pinned),
+   * anything else stays exactly where it was.
+   */
+  const setMode = (on: boolean) => {
+    if (!root || html.classList.contains('journey-on') === on) return;
+    const mid = window.innerHeight / 2;
+    const chapter = [...root.querySelectorAll<HTMLElement>('[data-journey-chapter]')].find((c) => {
+      const r = c.getBoundingClientRect();
+      return r.top <= mid && r.bottom >= mid;
+    });
+    let mark: Element | undefined | null =
+      chapter ??
+      document.elementsFromPoint(window.innerWidth / 2, mid).find((el) => el !== html && el !== document.body && !el.closest('header'));
+    const was = mark?.getBoundingClientRect().top ?? 0;
+    html.classList.toggle('journey-on', on);
+    if (!mark) return;
+    while (mark.parentElement && mark.getBoundingClientRect().width === 0) mark = mark.parentElement;
+    const now = mark.getBoundingClientRect().top;
+    const under = (document.querySelector('header')?.getBoundingClientRect().bottom ?? 0) + 16;
+    const by = chapter ? now - (on ? 0 : under) : now - was;
+    if (Math.abs(by) < 1) return;
+    window.scrollBy({ top: by, behavior: 'instant' });
+    // The smooth scrolling in scripts/motion.ts keeps its own idea of where the page is.
+    document.dispatchEvent(new Event('motion:jump'));
+  };
+
+  const fallBack = () => {
+    failed = true;
+    setMode(false);
+    journey?.setEnabled(false);
+    // The page just got shorter. Nothing else resized, so tell the scroll code to measure again.
+    window.dispatchEvent(new Event('resize'));
+  };
+
+  const start = () => {
+    if (!root || loading || failed) return;
+    loading = true;
+    import('@/scripts/journey')
+      .then((m) => {
+        journey = m.initJourney(root, { onFail: fallBack });
+        if (!size.matches) follow();
+      })
+      .catch(fallBack);
+  };
+
+  const follow = () => {
+    if (failed) return;
+    if (journey) {
+      setMode(size.matches);
+      journey.setEnabled(size.matches);
+    } else if (size.matches && !loading && window.scrollY < window.innerHeight / 2 && gate?.()) {
+      html.classList.add('journey-on');
+      start();
+    }
+  };
+
+  size.addEventListener('change', follow);
+  if (html.classList.contains('journey-on')) start();
+</script>

@@ -25,11 +25,13 @@ src/
   styles/global.css       # Tailwind v4 @theme tokens + base + utilities
   layouts/Base.astro      # <head>/SEO, JSON-LD, header + footer shell
   components/              # CubeLogo, Button, Header (w/ mobile menu), Footer, …
-  components/sections/     # Hero, ServicesGrid, ProductsShowcase, Approach, …
+  components/sections/     # LogoJourney (hero + featured products), ServicesGrid, Approach, …
+  scripts/journey/        # the 3D logo on the homepage: geometry, look, scroll choreography
   pages/                  # index, about, services, workshops, contact, 404
   pages/products/         # index + [slug] (prepzer0, newsletter, ai-robot)
 public/                   # CNAME, robots.txt, favicon.svg, og.png, logos
 scripts/gen-images.mjs    # regenerates og.png + apple icon from brand SVGs
+scripts/gen-logo-still.mjs  # re-renders the hero's still of the 3D logo from the live scene
 ```
 
 ## Develop
@@ -50,6 +52,16 @@ Regenerate social/OG images after brand tweaks:
 
 ```bash
 node scripts/gen-images.mjs
+```
+
+The homepage hero shows a still of the 3D logo wherever the live 3D scene does not run (phones,
+reduced motion, no WebGL). After changing how the 3D logo looks, render the still again (needs
+Chrome and `puppeteer-core`, which is not a dependency of the site):
+
+```bash
+npm i --no-save puppeteer-core
+npm run dev                          # in another terminal
+node scripts/gen-logo-still.mjs      # writes src/assets/images/brand/logo-3d.webp + src/data/logo-still.json
 ```
 
 ## Deploy

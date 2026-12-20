@@ -1,18 +1,53 @@
 ---
 /**
- * CubeModel — the 3D brand mark.
+ * CubeModel — where the brand mark sits in the hero.
  *
- * Ships as a pure-CSS/SVG cube by default (`CubeLogo`, ~1 kB inline, animates
- * on the compositor). The Three.js upgrade — 640 kB raw / 164 kB gzip once you
- * count GLTFLoader + EffectComposer + UnrealBloomPass — is a *lazy* chunk that
- * only downloads on a wide, mouse-driven, non-metered device once the cube is
- * about to enter the viewport. Phones, tablets, data-saver, low-core machines
- * and reduced-motion users never pay for it and keep the SVG.
+ * Draws the backdrop (rings, glow, scan grid) and a still of the 3D logo with lights running
+ * along its edges. On capable devices the live 3D logo (scripts/journey) is drawn over this box
+ * by the page-wide canvas in LogoJourney.astro, and the still steps aside once that scene has
+ * rendered its first frame. Everywhere else (phones, reduced motion, no WebGL) the still stays.
+ *
+ * The still and the corner positions the lights follow both come from the live scene:
+ * `node scripts/gen-logo-still.mjs` (run it again after changing how the 3D logo looks).
  */
-import CubeLogo from './CubeLogo.astro';
+import { Picture } from 'astro:assets';
+import still from '@/assets/images/brand/logo-3d.webp';
+import at from '@/data/logo-still.json';
+
+type Point = number[];
+const { outer, middle, core } = at;
+/** A light's route through four corners, and where it stands when motion is off: near the end
+ *  of its second edge with its tail along that edge (as a share of the route, 0..100). */
+const route = (...points: Point[]) => {
+  const legs = points.slice(1).map((p, i) => Math.hypot(p[0] - points[i][0], p[1] - points[i][1]));
+  const total = legs.reduce((sum, leg) => sum + leg, 0);
+  return {
+    d: `M${points.map(([x, y]) => `${x} ${y}`).join('L')}`,
+    rest: Math.round((((legs[0] + legs[1]) / total) * 100 - 1.5) * 10) / 10,
+  };
+};
+
+// Corner names: p/n for + or - along x, y, z. Seen from the logo's corner, `npn` is the top of
+// the hexagon and `ppn`, `pnn`, `pnp`, `nnp`, `npp` follow clockwise; `ppp` is the centre.
+// Each light does what the live ones do: out along a spoke, then round two edges of its cube.
+const lights = [
+  { ...route(middle.ppn, outer.ppn, outer.pnn, outer.pnp), time: 6.4, delay: -0.6 },
+  { ...route(middle.npp, outer.npp, outer.npn, outer.ppn), time: 7.8, delay: -4.4 },
+  { ...route(core.pnp, middle.pnp, middle.nnp, middle.npp), time: 5.6, delay: -2.9 },
+].map((light) => ({ ...light, vars: `--time:${light.time}s;--delay:${light.delay}s;--rest:${light.rest}px` }));
+// A light is five strokes laid over each other, shorter and whiter toward the head, over one
+// wide blurred stroke that is its glow. Sizes are in the still's own units (it is 1000 across),
+// so the light keeps its proportions from a 240 px phone logo to a 500 px desktop one.
+const strokes = [
+  { tail: 34, width: 3, colour: 'rgba(140,195,255,0.5)' },
+  { tail: 24, width: 3.2, colour: 'rgba(175,215,255,0.7)' },
+  { tail: 15, width: 3.6, colour: 'rgba(212,233,255,0.9)' },
+  { tail: 8, width: 4.2, colour: 'rgba(255,255,255,0.96)' },
+  { tail: 2.4, width: 5, colour: '#fff' },
+];
 ---
 
-<div class="cube3d" data-cube3d>
+<div class="cube3d" data-journey-slot>
   <div class="cube3d__bg" aria-hidden="true">
     <span class="cube3d__ring cube3d__ring--1"></span>
     <span class="cube3d__ring cube3d__ring--2"></span>
@@ -20,12 +55,60 @@ import CubeLogo from './CubeLogo.astro';
     <span class="cube3d__scan" aria-hidden="true"></span>
   </div>
 
-  <canvas class="cube3d__canvas" data-cube-canvas aria-hidden="true"></canvas>
-
-  <div class="cube3d__fallback" data-cube-fallback>
-    <CubeLogo size={220} animated decorative class="cube3d__svg" />
+  <div class="cube3d__fallback" aria-hidden="true">
+    <Picture
+      src={still}
+      alt=""
+      formats={['avif']}
+      fallbackFormat="webp"
+      widths={[320, 480, 720, still.width]}
+      sizes="(min-width: 1024px) 32rem, (min-width: 768px) 28rem, (min-width: 640px) 20rem, 15rem"
+      loading="eager"
+      decoding="async"
+      class="cube3d__still"
+    />
+    {/* Until the picture has arrived there is nothing for the lights to run along: hold them back. */}
+    <script is:inline>
+      (function () {
+        var box = document.currentScript.parentElement;
+        var img = box.querySelector('img');
+        if (img.complete && img.naturalWidth) return;
+        box.classList.add('is-waiting');
+        img.addEventListener('load', function () { box.classList.remove('is-waiting'); }, { once: true });
+      })();
+    </script>
+    <span class="cube3d__heart" style={`left:${core.ppp[0] / 10}%;top:${core.ppp[1] / 10}%`}></span>
+    <svg class="cube3d__lights" viewBox={`0 0 ${at.size} ${at.size}`} fill="none" focusable="false">
+      <defs>
+        <filter id="cube3d-bloom" filterUnits="userSpaceOnUse" x="0" y="0" width={at.size} height={at.size}>
+          <feGaussianBlur stdDeviation="7" />
+        </filter>
+      </defs>
+      <g filter="url(#cube3d-bloom)">
+        {lights.map((light) => (
+          <path d={light.d} pathLength="100" stroke="rgba(120,180,255,0.9)" stroke-width="14" style={`${light.vars};--tail:15px`} />
+        ))}
+      </g>
+      {lights.map((light) => (
+        <g style={light.vars}>
+          {strokes.map((k) => (
+            <path d={light.d} pathLength="100" stroke={k.colour} stroke-width={k.width} style={`--tail:${k.tail}px`} />
+          ))}
+        </g>
+      ))}
+    </svg>
   </div>
 </div>
+
+<script>
+  // Nothing in the hero logo's box animates while it is scrolled out of view.
+  const box = document.querySelector('.cube3d');
+  if (box && 'IntersectionObserver' in window) {
+    new IntersectionObserver((entries) => {
+      box.classList.toggle('is-away', !entries[entries.length - 1].isIntersecting);
+    }).observe(box);
+  }
+</script>
 
 <style>
   .cube3d {
@@ -49,13 +132,23 @@ import CubeLogo from './CubeLogo.astro';
   }
   .cube3d__ring--1 { width: 86%; height: 86%; }
   .cube3d__ring--2 { width: 60%; height: 60%; border-color: rgba(74, 158, 255, 0.12); }
+  /* A pool of page-dark behind the mark: the particle wave fades out as it passes behind the
+     logo, so the logo reads as a solid thing standing in front of it. */
+  .cube3d__bg::before {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(11, 13, 16, 0.9) 60%, rgba(11, 13, 16, 0.5) 76%, transparent 96%);
+  }
   .cube3d__glow {
     position: absolute;
-    width: 64%;
-    height: 64%;
+    width: 62%;
+    height: 62%;
     border-radius: 50%;
-    background: radial-gradient(closest-side, rgba(74, 158, 255, 0.32), transparent 70%);
-    filter: blur(12px);
+    background: radial-gradient(closest-side, rgba(74, 158, 255, 0.22), transparent 72%);
+    filter: blur(14px);
     animation: cube3d-pulse 5s ease-in-out infinite;
   }
   .cube3d__scan {
@@ -85,29 +178,77 @@ import CubeLogo from './CubeLogo.astro';
     88% { opacity: 1; }
     100% { transform: translateY(60%); opacity: 0; }
   }
-  .cube3d__canvas {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    display: block;
-    opacity: 0;
-    transition: opacity 0.6s ease;
-  }
-  .cube3d__canvas[data-ready] { opacity: 1; }
   .cube3d__fallback {
     position: absolute;
     inset: 0;
-    display: grid;
-    place-items: center;
     transition: opacity 0.5s ease;
   }
-  .cube3d__fallback[data-hidden] { opacity: 0; pointer-events: none; }
+  /* Scrolled out of view (the script above says when): everything in the box stops. */
+  .cube3d.is-away :global(*),
+  .cube3d.is-away :global(*::before),
+  .cube3d.is-away :global(*::after) { animation-play-state: paused !important; }
+  /* The live logo has taken over (scripts/journey sets data-journey-ready). If the still was on
+     show, the live logo appeared assembled on top of it: fade the still out from under it. If
+     it was not, the pieces are flying in: get the still out of their way at once. Then stop its
+     lights, so nothing runs unseen. */
+  :global(html.journey-on [data-journey-ready]) .cube3d__fallback {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.5s ease, visibility 0s 0.5s;
+  }
+  :global(html.journey-on [data-journey-ready='fly']) .cube3d__fallback {
+    transition: opacity 0.15s ease, visibility 0s 0.15s;
+  }
+  :global(html.journey-on [data-journey-ready]) .cube3d__fallback :global(*) { animation-play-state: paused; }
+  /* The rings and glow are the logo's backdrop. In journey mode they go with it when it leaves
+     for the products (scripts/journey sets --away). */
+  :global(html.journey-on) .cube3d__bg { opacity: calc(1 - var(--away, 0)); }
+  /* Until the still has loaded there is nothing for the lights to run along. */
+  .cube3d__lights,
+  .cube3d__heart { transition: opacity 0.4s ease; }
+  .cube3d__fallback.is-waiting .cube3d__lights { opacity: 0; }
+  .cube3d__fallback.is-waiting .cube3d__heart { animation: none; opacity: 0; }
 
-  /* The SVG mark carries width/height attrs for its intrinsic ratio; let it
-     scale with the container so the mobile hero gets a proportional cube. */
-  .cube3d :global(.cube3d__svg) {
-    width: min(62%, 220px);
-    height: auto;
+  /* The still was captured from this very box, so it fills it and lands exactly where the live
+     logo is drawn. */
+  .cube3d :global(.cube3d__still) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  /* The light held in the core. */
+  .cube3d__heart {
+    position: absolute;
+    width: 26%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(150, 200, 255, 0.5), rgba(74, 158, 255, 0.16) 45%, transparent 100%);
+    animation: cube3d-heart 4.5s ease-in-out infinite;
+  }
+  @keyframes cube3d-heart {
+    0%, 100% { opacity: 0.25; }
+    50% { opacity: 1; }
+  }
+  /* Lights along the edges. Each stroke is one dash (its --tail long, on a path 100 long) that
+     enters at the start of the path, runs to the end and stays away until the next lap. */
+  .cube3d__lights {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .cube3d__lights path {
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: var(--tail) 300px;
+    stroke-dashoffset: var(--tail);
+    animation: cube3d-run var(--time) linear var(--delay) infinite;
+  }
+  @keyframes cube3d-run {
+    0% { stroke-dashoffset: var(--tail); }
+    46%, 100% { stroke-dashoffset: calc(var(--tail) - 135px); }
   }
 
   @keyframes cube3d-pulse {
@@ -117,59 +258,9 @@ import CubeLogo from './CubeLogo.astro';
   @media (prefers-reduced-motion: reduce) {
     .cube3d__glow { animation: none; }
     .cube3d__scan::after { animation: none; opacity: 0; }
+    .cube3d__heart { animation: none; opacity: 0.7; }
+    /* The lights stand still, each along one straight edge, and a little dimmer for it. */
+    .cube3d__lights { opacity: 0.75; }
+    .cube3d__lights path { animation: none; stroke-dashoffset: calc(var(--tail) - var(--rest)); }
   }
 </style>
-
-<script>
-  /**
-   * Gate for the Three.js upgrade. Everything below the dynamic import stays in
-   * the page's small entry chunk; `three` only leaves the server when a device
-   * clears every check.
-   */
-  const root = document.querySelector<HTMLElement>('[data-cube3d]');
-
-  if (root) {
-    type NetInfo = { saveData?: boolean; effectiveType?: string };
-    const conn = (navigator as Navigator & { connection?: NetInfo }).connection;
-    const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
-
-    // A WebGL scene with bloom post-processing is a real GPU/CPU cost. Spend it
-    // only where it is both visible (the hero visual is `md:` and up) and
-    // affordable.
-    const capable =
-      window.matchMedia('(min-width: 768px) and (pointer: fine)').matches &&
-      !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
-      !conn?.saveData &&
-      !/(^|-)2g$/.test(conn?.effectiveType ?? '') &&
-      (navigator.hardwareConcurrency ?? 8) >= 4 &&
-      (memory ?? 8) >= 4;
-
-    if (capable) {
-      let booted = false;
-      const boot = () => {
-        if (booted) return;
-        booted = true;
-        import('@/scripts/cube3d')
-          .then((m) => m.initCube(root))
-          .catch(() => { /* network/parse failure → the SVG mark stays put */ });
-      };
-
-      if ('IntersectionObserver' in window) {
-        // Start fetching a little before the cube scrolls in so the swap from
-        // SVG to canvas lands off-screen rather than in front of the user.
-        const io = new IntersectionObserver(
-          (entries) => {
-            if (entries.some((e) => e.isIntersecting)) {
-              io.disconnect();
-              boot();
-            }
-          },
-          { rootMargin: '300px' },
-        );
-        io.observe(root);
-      } else {
-        boot();
-      }
-    }
-  }
-</script>

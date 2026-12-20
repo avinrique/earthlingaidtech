@@ -6,7 +6,10 @@ import WaveField from '../WaveField.astro';
 import { stats } from '@/data/site';
 ---
 
-<section class="relative isolate overflow-hidden lg:flex lg:min-h-[100svh] lg:items-center" data-hero data-wave-area>
+{/* No `isolate` here on purpose: the page-wide 3D canvas (LogoJourney.astro, z-10) has to sit
+    between this section's backdrop and its copy, which only works if the section is not its own
+    stacking context. */}
+<section class="relative overflow-hidden lg:flex lg:min-h-[100svh] lg:items-center" data-hero data-wave-area>
   <!-- Decorative background -->
   <div class="pointer-events-none absolute inset-0 -z-10">
     <div class="bg-grid absolute inset-0 opacity-[0.5] [mask-image:radial-gradient(ellipse_80%_60%_at_50%_0%,black,transparent_75%)]"></div>
@@ -25,7 +28,7 @@ import { stats } from '@/data/site';
   -->
   <div class="container-app grid items-center gap-10 pt-32 pb-20 md:gap-12 md:pt-40 md:pb-28 lg:grid-cols-[1.05fr_0.95fr] lg:pb-32">
     <!-- Copy -->
-    <div class="flex flex-col items-start" data-hero-copy>
+    <div class="relative z-20 flex flex-col items-start" data-hero-copy>
       <Eyebrow class="reveal">Product &amp; engineering studio · Bengaluru</Eyebrow>
 
       <h1 class="mt-6 text-balance font-display text-[length:var(--text-hero)] font-semibold leading-[1.03] tracking-[-0.025em] text-ink" data-split="hero">
@@ -45,18 +48,16 @@ import { stats } from '@/data/site';
       </div>
     </div>
 
-    <!-- Signature visual: the brand mark, SVG everywhere and WebGL where it's free -->
+    <!-- The brand mark: a still of the 3D logo everywhere, the live logo journey where the device can afford it -->
     <div
-      class="reveal relative mx-auto w-full max-w-[15rem] sm:max-w-xs md:max-w-md lg:row-span-2 lg:max-w-none"
+      class="reveal relative mx-auto w-full max-w-[15rem] sm:max-w-xs md:max-w-md lg:row-span-2 lg:max-w-none [@media(min-width:1024px)_and_(max-height:760px)]:self-start"
       data-delay="2"
     >
-      <div data-hero-mark>
-        <CubeModel />
-      </div>
+      <CubeModel />
     </div>
 
     <!-- Stat proof bar -->
-    <dl class="reveal grid w-full max-w-lg grid-cols-2 gap-x-8 gap-y-6 border-t border-line pt-8 sm:grid-cols-4" data-delay="4">
+    <dl class="reveal relative z-20 grid w-full max-w-lg grid-cols-2 gap-x-8 gap-y-6 border-t border-line pt-8 sm:grid-cols-4" data-delay="4">
       {stats.map((s) => (
         <div class="flex flex-col gap-1">
           <dt class="order-2 text-xs text-faint">{s.label}</dt>

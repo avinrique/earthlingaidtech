@@ -4,6 +4,10 @@
    never runs off the bottom of the screen. Mirrors the matchMedia in scripts/motion.ts. */
 @custom-variant stack (@media (min-width: 64rem) and (min-height: 45rem));
 
+/* Homepage logo journey: `journey:` utilities apply only while the 3D scene is running
+   (LogoJourney.astro sets `.journey-on` on <html> before first paint, on capable devices). */
+@custom-variant journey (&:where(.journey-on *));
+
 /* ==========================================================================
    Earthling Aidtech — Design tokens (Tailwind v4 @theme)
    "Refined dark AI-lab": near-black canvas, electric-blue accent,

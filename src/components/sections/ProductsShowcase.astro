@@ -7,7 +7,7 @@ import { products, type Product } from '@/data/site';
 
 interface Props {
   heading?: boolean;
-  /** Homepage: featured products become a sticky stack that recedes as you scroll. */
+  /** /products/: featured products become a sticky stack that recedes as you scroll. */
   stack?: boolean;
 }
 const { heading = true, stack = false } = Astro.props;
@@ -38,7 +38,7 @@ const tone: Record<Product['accent'], { text: string; pill: string; tile: string
       />
     )}
 
-    <!-- Featured. Homepage: a sticky stack (the `stack:` variant in global.css) — each card pins a
+    <!-- Featured. With `stack`: a sticky stack (the `stack:` variant in global.css) — each card pins a
          little lower than the last, and motion.ts recedes the one underneath. Elsewhere: a grid. -->
     {stack ? (
       <div class:list={['flex flex-col gap-5 stack:gap-0', heading ? 'mt-14' : 'mt-2']} data-stack>
