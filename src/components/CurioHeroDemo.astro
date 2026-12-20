@@ -1,40 +1,20 @@
 ---
-import Eyebrow from './Eyebrow.astro';
-import { Icon } from 'astro-icon/components';
 ---
 
-<!-- One idea, the Twiddle Labs way: Newton's cannonball, live and pokeable -->
-<section class="border-t border-line py-20 md:py-28">
+<!-- One idea as a scene: Newton's cannonball -->
+<section class="section-y border-b border-line">
   <div class="container-app">
-    <div class="grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
+    <div class="grid items-center gap-x-14 gap-y-8 lg:grid-cols-[1fr_1.3fr]">
       <div>
-        <Eyebrow class="reveal">What Twiddle Labs does</Eyebrow>
-        <h2 class="reveal mt-5 text-section" data-delay="1">
-          Why doesn't the Moon <span class="text-gradient">fall down?</span>
-        </h2>
-        <p class="reveal mt-4 text-muted" data-delay="2">
-          This is a real Twiddle Labs lesson, running live on this page. Newton asked: fire a cannonball
-          fast enough, and does it ever land? Watch the answer build — then grab the slider and
-          find the magic speed yourself.
+        <h2 class="text-section">Why doesn’t the Moon fall down?</h2>
+        <p class="mt-5 max-w-[48ch]">
+          This is a Twiddle Labs lesson, running on this page. Newton asked what happens if you fire
+          a cannonball faster and faster from a very tall mountain. Watch it once, then drag the
+          slider and find the speed where it never lands.
         </p>
-
-        <ol class="reveal mt-7 grid gap-3" data-delay="3">
-          <li class="flex items-start gap-3 rounded-2xl border border-line bg-surface/30 p-4">
-            <span class="mt-0.5 font-mono text-xs text-accent">01</span>
-            <span class="text-sm text-body">Watch it come alive — every concept is animated, never a wall of text.</span>
-          </li>
-          <li class="flex items-start gap-3 rounded-2xl border border-line bg-surface/30 p-4">
-            <span class="mt-0.5 font-mono text-xs text-teal">02</span>
-            <span class="text-sm text-body">Poke at it yourself — drag the speed and break the experiment.</span>
-          </li>
-          <li class="flex items-start gap-3 rounded-2xl border border-line bg-surface/30 p-4">
-            <span class="mt-0.5 font-mono text-xs text-violet">03</span>
-            <span class="text-sm text-body">Make it click — the a-ha moment is yours, not the narrator's.</span>
-          </li>
-        </ol>
       </div>
 
-      <figure class="reveal overflow-hidden rounded-3xl border border-line bg-canvas-deep shadow-pop" data-delay="2">
+      <figure class="bg-scene text-white">
         <div class="relative aspect-[4/3.4] sm:aspect-[4/3]">
           <canvas
             id="cannonball"
@@ -42,23 +22,16 @@ import { Icon } from 'astro-icon/components';
             role="img"
             aria-label="Simulation: a cannonball fired horizontally from a tall mountain. At low speed it curves back down and lands; as the launch speed approaches orbital speed its path stretches further around the planet until it circles without ever landing — an orbit."
           ></canvas>
-          <!-- Nova's caption bubble. Anchored to the BOTTOM on phones: at 360px
+          <!-- Caption. Anchored to the BOTTOM on phones: at 360px
                the bubble wraps to four lines and, pinned to the top, it covered
                the cannon and the entire upper half of the trajectory. -->
           <div class="pointer-events-none absolute inset-x-3 bottom-3 flex justify-start sm:inset-x-4 sm:bottom-auto sm:top-4">
-            <div class="flex max-w-[92%] items-start gap-2.5 rounded-2xl border border-line bg-canvas/85 px-3.5 py-2.5 sm:max-w-[85%] sm:px-4 sm:py-3">
-              <span class="text-lg leading-none">🪐</span>
-              <p class="text-sm leading-snug text-body">
-                <span class="font-mono text-[0.6rem] uppercase tracking-[0.16em] text-faint">Nova · your guide</span><br />
-                <span id="cb-caption">Let's fire a cannonball off a very tall mountain…</span>
-              </p>
-            </div>
+            <p id="cb-caption" class="max-w-[42ch] bg-white px-3 py-2 text-base leading-snug text-ink">Let's fire a cannonball off a very tall mountain…</p>
           </div>
         </div>
 
-        <figcaption class="border-t border-line p-5">
+        <figcaption class="border-t border-white/25 p-5">
           <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <Icon name="lucide:gauge" class="size-5 shrink-0 text-accent" aria-hidden="true" />
             <input
               id="cb-speed"
               class="cb-range min-w-40 flex-1 cursor-pointer"
@@ -70,8 +43,8 @@ import { Icon } from 'astro-icon/components';
               aria-label="Launch speed as a percentage of orbital speed"
               aria-valuetext="35% of orbital speed"
             />
-            <span class="shrink-0 text-right font-mono text-xs text-muted">
-              <span id="cb-readout" class="text-ink">35%</span> of orbital
+            <span class="shrink-0 text-right tabular-nums text-white">
+              <span id="cb-readout">35%</span> of orbital
             </span>
           </div>
         </figcaption>
@@ -94,14 +67,12 @@ import { Icon } from 'astro-icon/components';
   .cb-range::-webkit-slider-runnable-track {
     height: 6px;
     border-radius: 999px;
-    background: var(--color-surface-3);
-    border: 1px solid var(--color-line-strong);
+    background: #4a4c50;
   }
   .cb-range::-moz-range-track {
     height: 6px;
     border-radius: 999px;
-    background: var(--color-surface-3);
-    border: 1px solid var(--color-line-strong);
+    background: #4a4c50;
   }
   .cb-range::-webkit-slider-thumb {
     appearance: none;
@@ -110,23 +81,19 @@ import { Icon } from 'astro-icon/components';
     height: 24px;
     margin-top: -9px;           /* centre the thumb on the 6px track */
     border-radius: 999px;
-    background: var(--color-accent);
-    border: 2px solid var(--color-canvas);
-    box-shadow: 0 0 0 1px var(--color-accent), 0 2px 10px rgba(74, 158, 255, 0.5);
+    background: var(--color-sun);
     cursor: grab;
   }
   .cb-range::-moz-range-thumb {
     width: 24px;
     height: 24px;
     border-radius: 999px;
-    background: var(--color-accent);
-    border: 2px solid var(--color-canvas);
-    box-shadow: 0 0 0 1px var(--color-accent), 0 2px 10px rgba(74, 158, 255, 0.5);
+    background: var(--color-sun);
     cursor: grab;
   }
   .cb-range:active::-webkit-slider-thumb { cursor: grabbing; }
   .cb-range:focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid #fff;
     outline-offset: 4px;
     border-radius: 999px;
   }

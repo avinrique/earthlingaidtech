@@ -4,7 +4,6 @@
  * Requires `sharp` (bundled via Astro's image pipeline).
  */
 import sharp from 'sharp';
-import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -27,40 +26,27 @@ function cube(cx, cy, s) {
   </g>`;
 }
 
+/* Share card: the kiosk photo on the right, the homepage headline on marigold on the left. */
 const ogSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0B0D10"/>
-      <stop offset="1" stop-color="#07080A"/>
-    </linearGradient>
-    <radialGradient id="glow" cx="78%" cy="30%" r="55%">
-      <stop offset="0" stop-color="#4A9EFF" stop-opacity="0.28"/>
-      <stop offset="1" stop-color="#4A9EFF" stop-opacity="0"/>
-    </radialGradient>
-    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
-      <path d="M48 0H0V48" fill="none" stroke="#FFFFFF" stroke-opacity="0.045" stroke-width="1"/>
-    </pattern>
-  </defs>
-
-  <rect width="1200" height="630" fill="url(#bg)"/>
-  <rect width="1200" height="630" fill="url(#grid)"/>
-  <rect width="1200" height="630" fill="url(#glow)"/>
-  <rect x="0" y="0" width="1200" height="6" fill="#4A9EFF" opacity="0.9"/>
-
-  ${cube(940, 300, 1.18)}
-
-  <g font-family="'Space Grotesk','Inter',Arial,sans-serif">
-    <text x="90" y="150" font-size="26" letter-spacing="6" fill="#8AC2FF" font-weight="600">EARTHLINGAIDTECH</text>
-    <text x="86" y="300" font-size="92" fill="#F4F7FB" font-weight="700">Engineering</text>
-    <text x="86" y="400" font-size="92" fill="#F4F7FB" font-weight="700">intelligence.</text>
-    <text x="90" y="500" font-size="34" fill="#AEB7C4" font-weight="400">Empowering humans across AI, software &amp; hardware.</text>
-    <text x="90" y="560" font-size="26" fill="#5A636F" font-family="'JetBrains Mono',monospace">earthlingaidtech.com</text>
+  <rect width="640" height="630" fill="#FFC21A"/>
+  ${cube(104, 108, 0.32)}
+  <g font-family="'Helvetica Neue',Arial,sans-serif" fill="#17181A">
+    <text x="168" y="121" font-size="36" font-weight="700">Earthling Aidtech</text>
+    <text x="60" y="310" font-size="70" font-weight="700" letter-spacing="-1.5">Custom software</text>
+    <text x="60" y="386" font-size="70" font-weight="700" letter-spacing="-1.5">and campus</text>
+    <text x="60" y="462" font-size="70" font-weight="700" letter-spacing="-1.5">technology</text>
+    <text x="60" y="566" font-size="28">earthlingaidtech.com</text>
   </g>
 </svg>`;
 
 async function main() {
-  await writeFile(`${pub}og.svg`, ogSvg);
-  await sharp(Buffer.from(ogSvg)).png().toFile(`${pub}og.png`);
+  const photo = await sharp(`${root}src/assets/images/products/printnflow/kiosk-scan.jpg`)
+    .resize(560, 630, { fit: 'cover' })
+    .toBuffer();
+  await sharp({ create: { width: 1200, height: 630, channels: 3, background: '#FFC21A' } })
+    .composite([{ input: Buffer.from(ogSvg) }, { input: photo, left: 640, top: 0 }])
+    .png({ palette: true, quality: 90 })
+    .toFile(`${pub}og.png`);
   console.log('✓ og.png (1200×630)');
 
   const favicon = await import('node:fs').then((fs) => fs.promises.readFile(`${pub}favicon.svg`));

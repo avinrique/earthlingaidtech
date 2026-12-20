@@ -1,0 +1,39 @@
+---
+/** One product in a listing: photo, name, what it is. `wide` puts the photo beside the text. */
+import { Picture } from 'astro:assets';
+import { asset } from '@/lib/images';
+import type { Product } from '@/data/site';
+
+interface Props {
+  product: Product;
+  wide?: boolean;
+}
+const { product: p, wide = false } = Astro.props;
+const shot = p.cardImage ?? p.image;
+---
+
+<article class:list={['group relative', wide && 'grid items-center gap-x-12 gap-y-5 lg:grid-cols-[1.4fr_1fr]']}>
+  {shot && (
+    <div class:list={['overflow-hidden bg-surface', !wide && 'mb-5']}>
+      <Picture
+        src={asset(shot.src)}
+        alt={shot.alt}
+        formats={['avif', 'webp']}
+        widths={[480, 720, 960, 1400]}
+        sizes={wide ? '(min-width: 1024px) 700px, 100vw' : '(min-width: 768px) 580px, 100vw'}
+        loading="lazy"
+        decoding="async"
+        class="aspect-[3/2] w-full object-cover object-left-top"
+      />
+    </div>
+  )}
+  <div>
+    <h3 class:list={['font-bold', wide ? 'text-4xl' : 'text-3xl']}>
+      {/* The pseudo-element makes the whole tile clickable while the link text stays short. */}
+      <a href={`/products/${p.slug}/`} class="decoration-sun decoration-4 underline-offset-4 after:absolute after:inset-0 group-hover:underline">{p.name}</a>
+    </h3>
+    <p class="mt-1 font-semibold text-ink">{p.kicker}</p>
+    <p class="mt-3 max-w-[56ch]">{p.summary}</p>
+    <p class="mt-3 text-base text-muted">{p.status}</p>
+  </div>
+</article>

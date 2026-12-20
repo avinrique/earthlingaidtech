@@ -16,8 +16,8 @@ Tagline: _Engineering Intelligence. Empowering Humans._
 
 - **Astro 5** (static output) · **Tailwind CSS v4** via `@tailwindcss/vite` (no `tailwind.config`)
 - Design tokens are CSS-first in `src/styles/global.css` under `@theme` → become utilities
-  (`bg-canvas`, `text-ink`, `text-accent`, `font-display`, `border-line`, …)
-- Self-hosted variable fonts (Fontsource): Space Grotesk (display), Inter (body), JetBrains Mono
+  (`bg-canvas`, `bg-surface`, `bg-sun`, `text-ink`, `text-muted`, `border-line`, …)
+- One self-hosted variable font: Anek Latin (Ek Type), declared in `components/Fonts.astro`
 - `astro-icon` + `@iconify-json/lucide` for icons (`<Icon name="lucide:..." />`)
 - `@astrojs/sitemap` for sitemap; `@` path alias → `src/` (set in `astro.config.mjs` + `tsconfig`)
 
@@ -32,28 +32,24 @@ node scripts/gen-images.mjs   # regenerate public/og.png + icon-apple.png
 
 ## Conventions
 
-- **All content lives in `src/data/site.ts`** — services, products, stats, clients, workshops,
-  nav, contact. Never hardcode copy in markup; import from `@/data/site`.
-- Use **design tokens / utilities**, not raw hex. Reusable utilities (`container-app`, `eyebrow`,
-  `glass`, `bg-grid`, `glow-accent`, `text-gradient`, `.reveal`) are defined in `global.css`.
-- Scroll-in animation: add class `reveal` (and optional `data-delay="1..5"`); an
-  IntersectionObserver in `Base.astro` reveals it. Always degrade under `prefers-reduced-motion`.
-- Accent colors per domain: blue (`accent`) default, plus `teal`, `violet`, `amber` for variety.
-- Motion layer: `src/scripts/motion.ts` (GSAP + ScrollTrigger + SplitText, Lenis smooth scroll
-  on desktop) is lazy-loaded by `Base.astro` and never for reduced motion. Effects are opt-in by
-  attribute: `data-split` (heading words rise; `="hero"` = per-letter 3D), `data-count` (number
-  counts up), `data-tilt` (pointer tilt + glare; set `--tilt-tone`), `data-magnetic`,
-  `data-kinetic` (velocity-driven type rows), `data-stack-item` (homepage sticky product deck),
-  `data-steps`, `data-parallax`, `data-scrub` (words light up with scroll), `data-clip` (photo
-  wipe-in), `data-zoom` (screenshot straightens on scroll), `data-drift` (sliding outline word),
-  `data-nav` (header hover pill). Also a pointer light (`.cursor-light`) and cross-page View
-  Transitions (global.css). Section headings use `data-split` instead of `.reveal`.
-- `PageHeader` takes `ghost="Word"` for the drifting outline word, and a slot under the subtitle.
-- Particle wave: `src/scripts/hero-wave.ts` — raw-WebGL 3D wave (no three.js, ~2 kB), runs on
-  phones too. Drop it in anywhere with `<WaveField class="absolute …" />` (gating lives there);
-  used by the home hero, every PageHeader, product pages and the 404.
+- **Shared content lives in `src/data/site.ts`**: services, products, stats, clients, workshops,
+  nav, contact. Import it from `@/data/site`; don't repeat it in markup.
+- Use **design tokens / utilities**, not raw hex. Custom utilities: `container-app`, `section-y`, `link`.
 - Brand mark: `src/components/CubeLogo.astro` (three nested isometric cubes; inner cube blue).
-- Header (`components/Header.astro`) has a working mobile menu + scroll-aware chrome.
+- Product listings use `ProductTile.astro`; every inner page starts with `PageHeader.astro`.
+
+### Look and voice (keep it this way)
+
+The site was redesigned in December 2026 specifically to stop looking AI-generated.
+
+- White page, near-black type, one flat marigold (`sun`) for page headers and the footer call to
+  action. No second accent colour. Never use `sun` for text on white.
+- Real photos of our kiosk, labs and workshops carry the pages.
+- Structure comes from type size, space and ruled lines. No card grids, rounded boxes, pill badges,
+  icon tiles, small uppercase labels above headings, or 01/02/03 numbering.
+- No gradients, glows, glass, marquees, cursor effects or scroll animation.
+- Plain copy: say what the thing does and who uses it. No slogans, no "not X, but Y" lines, no em
+  dashes. Only state numbers that are real.
 
 ## Deploy
 

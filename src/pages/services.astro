@@ -1,97 +1,59 @@
 ---
+import { Picture } from 'astro:assets';
 import Base from '@/layouts/Base.astro';
 import PageHeader from '@/components/PageHeader.astro';
 import Approach from '@/components/sections/Approach.astro';
 import TechStack from '@/components/sections/TechStack.astro';
-import { Icon } from 'astro-icon/components';
+import { asset } from '@/lib/images';
 import { services } from '@/data/site';
-
-const accent: Record<string, { text: string; ring: string; dot: string; glow: string; chip: string }> = {
-  accent: { text: 'text-accent', ring: 'ring-accent/30', dot: 'bg-accent', glow: 'rgba(74,158,255,0.28)', chip: 'hover:border-accent/50 hover:text-accent' },
-  teal: { text: 'text-teal', ring: 'ring-teal/30', dot: 'bg-teal', glow: 'rgba(45,212,191,0.26)', chip: 'hover:border-teal/50 hover:text-teal' },
-  violet: { text: 'text-violet', ring: 'ring-violet/30', dot: 'bg-violet', glow: 'rgba(167,139,250,0.26)', chip: 'hover:border-violet/50 hover:text-violet' },
-  amber: { text: 'text-amber', ring: 'ring-amber/30', dot: 'bg-amber', glow: 'rgba(251,191,36,0.24)', chip: 'hover:border-amber/50 hover:text-amber' },
-};
-const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
 <Base
   title="Services"
-  description="Custom web, mobile & desktop software, agentic AI & automation, SEO/GEO, EdTech platforms, and robotics & hardware products — engineered for performance, security, and scale."
+  description="Custom web, mobile and desktop software, AI agents and automation, SEO and GEO, education platforms, and robotics and hardware, built by Earthling Aidtech in Bengaluru."
 >
   <PageHeader
-    eyebrow="Capabilities"
-    title="What we <span class='text-gradient'>build</span>"
-    subtitle="High-quality digital and physical systems engineered for performance, security, and scale — delivered as products and as a technology partner."
-    ghost="Services"
+    title="What we can build for you"
+    subtitle="Software, automation, search and hardware, for businesses, colleges and NGOs."
   >
-    <nav class="reveal mt-4 flex flex-wrap gap-2" data-delay="3" aria-label="Jump to a service">
+    <nav class="mt-8 flex flex-wrap gap-x-6 gap-y-1" aria-label="Jump to a service">
       {services.map((s) => (
-        <a
-          href={`#${s.id}`}
-          class:list={['rounded-full border border-line bg-white/[0.02] px-3.5 py-2 text-sm text-muted backdrop-blur-sm transition-colors duration-300', accent[s.accent].chip]}
-        >
-          {s.title}
-        </a>
+        <a href={`#${s.id}`} class="py-1.5 font-semibold text-ink underline decoration-2 underline-offset-4 hover:no-underline">{s.title}</a>
       ))}
     </nav>
   </PageHeader>
 
-  <div class="container-app divide-y divide-line">
-    {services.map((s, i) => {
-      const a = accent[s.accent];
-      const flip = i % 2 === 1;
-      return (
-        <section id={s.id} class="scroll-mt-28 py-20 md:py-28">
-          <div class="grid items-center gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
-            <div class={flip ? 'lg:order-2' : ''}>
-              <div class="flex items-end gap-5">
-                <span class="text-outline font-display text-[clamp(4.5rem,8vw,7.5rem)] font-semibold leading-[0.85] tracking-[-0.05em]" aria-hidden="true">{pad(i + 1)}</span>
-                <span class:list={['reveal mb-2 font-mono text-xs uppercase tracking-[0.18em]', a.text]}>{s.tag}</span>
-              </div>
-              <h2 class="mt-6 text-section" data-split>{s.title}</h2>
-              <p class="reveal mt-4 max-w-md text-lg leading-relaxed text-muted" data-delay="2">{s.summary}</p>
-              {s.id === 'software' && <a href="/services/custom-software-development/" class="mt-5 inline-block text-accent underline">Explore custom software development</a>}
-            </div>
-
-            <div class={flip ? 'lg:order-1' : ''}>
-              <!-- Visual panel: the service's mark in orbit -->
-              <div
-                class="reveal relative grid aspect-[16/8] place-items-center overflow-hidden rounded-3xl border border-line bg-surface/40"
-                style={`--tilt-tone: var(--color-${s.accent})`}
-                data-tilt="4"
-              >
-                <div class="bg-grid pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_60%_70%_at_50%_50%,black,transparent)]"></div>
-                <div class="pointer-events-none absolute size-[70%] rounded-full blur-3xl" style={`background:radial-gradient(closest-side,${a.glow},transparent)`}></div>
-                <div class="pointer-events-none absolute aspect-square h-[78%] animate-[spin_38s_linear_infinite] rounded-full border border-dashed border-line-strong" aria-hidden="true">
-                  <span class:list={['absolute -top-1 left-1/2 size-2 -translate-x-1/2 rounded-full shadow-[0_0_12px_currentColor]', a.dot, a.text]}></span>
-                </div>
-                <div class="pointer-events-none absolute aspect-square h-[52%] animate-[spin_24s_linear_infinite_reverse] rounded-full border border-line" aria-hidden="true">
-                  <span class="absolute top-1/2 -right-1 size-1.5 -translate-y-1/2 rounded-full bg-ink/70"></span>
-                </div>
-                <div class:list={['relative grid size-20 place-items-center rounded-2xl bg-canvas/70 ring-1 ring-inset backdrop-blur md:size-24', a.ring]}>
-                  <Icon name={`lucide:${s.icon}`} class:list={['size-10 md:size-12', a.text]} aria-hidden="true" />
-                </div>
-              </div>
-
-              <ul class="mt-4 grid gap-3 sm:grid-cols-2">
-                {s.points.map((p, j) => (
-                  <li
-                    class="reveal relative flex items-start gap-3 rounded-2xl border border-line bg-surface/30 p-5 transition-colors duration-300 hover:border-line-strong"
-                    style={`--tilt-tone: var(--color-${s.accent})`}
-                    data-delay={String((j % 2) + 1)}
-                    data-tilt="6"
-                  >
-                    <span class:list={['mt-0.5 font-mono text-xs', a.text]}>{pad(j + 1)}</span>
-                    <span class="text-[0.95rem] leading-relaxed text-body">{p}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </section>
-      );
-    })}
+  <div class="container-app">
+    {services.map((s) => (
+      <section id={s.id} class="section-y grid gap-x-14 gap-y-6 border-b border-line last:border-0 lg:grid-cols-[1fr_1.4fr]">
+        <div>
+          <h2 class="text-section">{s.title}</h2>
+          <p class="mt-5 max-w-[46ch] text-xl leading-normal">{s.summary}</p>
+          {s.id === 'software' && (
+            <p class="mt-5"><a href="/services/custom-software-development/" class="link">More on custom software development</a></p>
+          )}
+        </div>
+        <div>
+          <ul class="border-t-2 border-ink">
+            {s.points.map((p) => <li class="border-b border-line py-3 text-xl text-ink">{p}</li>)}
+          </ul>
+          {s.image && (
+            <figure class="mt-8">
+              <Picture
+                src={asset(s.image.src)}
+                alt={s.image.alt}
+                formats={['avif', 'webp']}
+                widths={[480, 760, 1200]}
+                sizes="(min-width: 1024px) 660px, 100vw"
+                loading="lazy"
+                class="aspect-[3/2] w-full object-cover"
+              />
+              <figcaption class="mt-2 text-base text-muted">{s.image.caption}</figcaption>
+            </figure>
+          )}
+        </div>
+      </section>
+    ))}
   </div>
 
   <TechStack />

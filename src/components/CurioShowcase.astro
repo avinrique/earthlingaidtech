@@ -1,6 +1,4 @@
 ---
-import Eyebrow from './Eyebrow.astro';
-import { Icon } from 'astro-icon/components';
 import Button from '@/components/Button.astro';
 import CurioHeroDemo from '@/components/CurioHeroDemo.astro';
 import { curioCourses } from '@/data/site';
@@ -8,39 +6,27 @@ import { curioCourses } from '@/data/site';
 const live = curioCourses.filter((c) => c.liveUrl);
 const totalScenes = curioCourses.reduce((a, c) => a + c.scenes, 0);
 const demos = [
-  { id: 'orbit', title: 'Gravity & orbits', course: 'Cosmos', body: 'Why the Moon never falls down — watch velocity and gravity balance into an orbit.' },
-  { id: 'prism', title: 'Light through a prism', course: 'Prism', body: 'White light bends, splits, and fans into a spectrum — refraction you can see.' },
-  { id: 'circuit', title: 'Current in a circuit', course: 'Volta', body: 'Electrons drift around a loop and a lamp glows brighter as the current rises.' },
+  { id: 'orbit', title: 'Gravity & orbits', course: 'Cosmos', body: 'Speed and gravity balance out, and the planet stays in orbit.' },
+  { id: 'prism', title: 'Light through a prism', course: 'Prism', body: 'White light bends and splits into a spectrum.' },
+  { id: 'circuit', title: 'Current in a circuit', course: 'Volta', body: 'Electrons move around the loop and the lamp gets brighter as the current rises.' },
 ];
 ---
 
 <CurioHeroDemo />
 
-<!-- Live mini-demos: the Twiddle Labs feel, rendered right here -->
-<section class="border-t border-line py-20 md:py-28">
+<!-- Live mini-demos -->
+<section class="section-y">
   <div class="container-app">
-    <Eyebrow tone="teal" class="reveal">See it move</Eyebrow>
-    <h2 class="reveal mt-5 text-section" data-delay="1">Concepts that <span class="text-gradient">come alive</span></h2>
-    <p class="reveal mt-4 max-w-2xl text-muted" data-delay="2">
-      This is the Twiddle Labs method in miniature — three live simulations running right on this page, the
-      same way every scene in every course moves. No walls of text. Just physics doing its thing.
-    </p>
-
-    <div class="mt-12 grid gap-4 lg:grid-cols-3">
-      {demos.map((d, i) => (
-        <figure
-          class="reveal group overflow-hidden rounded-3xl border border-line bg-surface/40 transition-all duration-300 hover:border-line-strong"
-          data-delay={String(i + 1)}
-        >
-          <div class="relative aspect-[4/3] bg-canvas-deep">
+    <h2 class="text-section">Three more, running on this page</h2>
+    <div class="mt-10 grid gap-x-6 gap-y-10 lg:grid-cols-3">
+      {demos.map((d) => (
+        <figure>
+          <div class="relative aspect-[4/3] bg-scene">
             <canvas data-demo={d.id} class="absolute inset-0 size-full"></canvas>
           </div>
-          <figcaption class="border-t border-line p-6">
-            <div class="flex items-center justify-between gap-3">
-              <h3 class="text-lg">{d.title}</h3>
-              <span class="shrink-0 rounded-full border border-line bg-white/[0.02] px-2.5 py-1 font-mono text-[0.6rem] uppercase tracking-[0.14em] text-faint">from {d.course}</span>
-            </div>
-            <p class="mt-2 text-sm leading-relaxed text-muted">{d.body}</p>
+          <figcaption class="mt-4">
+            <h3 class="text-2xl">{d.title}</h3>
+            <p class="mt-1">{d.body} <span class="text-muted">From {d.course}.</span></p>
           </figcaption>
         </figure>
       ))}
@@ -48,83 +34,35 @@ const demos = [
   </div>
 </section>
 
-<!-- Catalog -->
-<section class="border-t border-line py-20 md:py-28">
+<!-- Catalogue -->
+<section class="section-y bg-surface">
   <div class="container-app">
-    <div class="flex flex-wrap items-end justify-between gap-8">
-      <div class="max-w-2xl">
-        <Eyebrow tone="violet" class="reveal">The catalog</Eyebrow>
-        <h2 class="reveal mt-5 text-section" data-delay="1">{curioCourses.length} courses. {totalScenes}+ animated scenes.</h2>
-        <p class="reveal mt-4 text-muted" data-delay="2">
-          Every course is open to try — {live.length} are live right now. The ones built from a college
-          module follow that module slide by slide.
-        </p>
-      </div>
-      <dl class="reveal flex gap-8" data-delay="2">
-        <div class="flex flex-col gap-1">
-          <dt class="order-2 text-xs text-faint">Live previews</dt>
-          <dd class="order-1 font-display text-3xl font-semibold text-ink">{live.length}</dd>
-        </div>
-        <div class="flex flex-col gap-1">
-          <dt class="order-2 text-xs text-faint">Learn by doing</dt>
-          <dd class="order-1 font-display text-3xl font-semibold text-ink">100%</dd>
-        </div>
-      </dl>
-    </div>
-
-    <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {curioCourses.map((c, i) => (
-        <article
-          class="reveal group relative flex flex-col rounded-2xl border border-line bg-surface/30 p-6 transition-colors duration-300 hover:border-line-strong"
-          data-delay={String((i % 3) + 1)}
-        >
-          <div class="flex items-start justify-between gap-3">
-            <div
-              class="grid size-12 place-items-center rounded-xl text-2xl ring-1 ring-inset"
-              style={`background:color-mix(in oklab, ${c.accent} 12%, transparent); --tw-ring-color:color-mix(in oklab, ${c.accent} 35%, transparent)`}
-            >
-              {c.emoji}
-            </div>
-            {c.liveUrl ? (
-              <span class="inline-flex items-center gap-1.5 rounded-full border border-teal/30 bg-teal/10 px-2.5 py-1 font-mono text-[0.6rem] uppercase tracking-[0.14em] text-teal">
-                <span class="size-1.5 animate-pulse rounded-full bg-teal"></span>Live
-              </span>
-            ) : (
-              <span class="rounded-full border border-line bg-white/[0.02] px-2.5 py-1 font-mono text-[0.6rem] uppercase tracking-[0.14em] text-faint">Soon</span>
-            )}
-          </div>
-
-          <div class="mt-4 flex items-baseline gap-2.5">
-            <h3 class="text-xl">{c.title}</h3>
-            <span class="text-sm font-medium" style={`color:${c.accent}`}>{c.subject}</span>
-          </div>
-          {c.source && <p class="mt-1.5 text-xs text-faint">Built from: {c.source}</p>}
-          <p class="mt-1 text-xs text-faint">Guided by {c.guide} · {c.scenes} scenes · {c.level}</p>
-
-          <div class="mt-4 flex flex-wrap gap-1.5">
-            {c.topics.map((t) => (
-              <span class="rounded-full border border-line bg-white/[0.02] px-2.5 py-1 text-xs text-muted">{t}</span>
-            ))}
-          </div>
-
-          {c.liveUrl && (
-            <a
-              href={c.liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="mt-5 inline-flex items-center gap-2 py-1.5 text-sm font-medium text-body transition-colors group-hover:text-ink"
-            >
-              Preview live
-              <Icon name="lucide:external-link" class="size-3.5 text-faint" aria-hidden="true" />
-            </a>
-          )}
-        </article>
+    <h2 class="text-section">{curioCourses.length} courses, {totalScenes} scenes</h2>
+    <p class="mt-4 max-w-[62ch]">
+      {live.length} are live and open to try. The ones built from a college module follow that module
+      slide by slide.
+    </p>
+    <ul class="mt-10 border-t-2 border-ink">
+      {curioCourses.map((c) => (
+        <li class="grid gap-x-8 gap-y-1 border-b border-ink/25 py-4 md:grid-cols-[1.1fr_2fr_auto] md:items-baseline">
+          <h3 class="text-xl">
+            {c.title} <span class="font-normal text-body">{c.subject}</span>
+          </h3>
+          <p>
+            {c.topics.join(', ')}
+            <span class="block text-base text-muted">{c.scenes} scenes, {c.level.toLowerCase()}{c.source && `. Built from ${c.source}`}</span>
+          </p>
+          <p class="md:w-24 md:text-right">
+            {c.liveUrl
+              ? <a href={c.liveUrl} target="_blank" rel="noopener noreferrer" class="link" aria-label={`Open ${c.title}`}>Open</a>
+              : <span class="text-muted">Not live yet</span>}
+          </p>
+        </li>
       ))}
-    </div>
-
-    <div class="reveal mt-12 flex flex-wrap items-center gap-3">
-      <Button href="https://volta-blush.vercel.app" size="lg" iconRight="external-link">Try Volta free</Button>
-      <Button href="https://www.twiddlelabs.com" variant="secondary" size="lg" iconRight="external-link">Visit Twiddle Labs</Button>
+    </ul>
+    <div class="mt-10 flex flex-wrap gap-3">
+      <Button href="https://volta-blush.vercel.app">Try the electronics course</Button>
+      <Button href="https://www.twiddlelabs.com" variant="secondary">Visit Twiddle Labs</Button>
     </div>
   </div>
 </section>

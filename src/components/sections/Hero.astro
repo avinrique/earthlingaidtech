@@ -1,88 +1,53 @@
 ---
-import Eyebrow from '../Eyebrow.astro';
-import CubeModel from '../CubeModel.astro';
+import { Picture } from 'astro:assets';
 import Button from '../Button.astro';
-import WaveField from '../WaveField.astro';
+import { asset } from '@/lib/images';
 import { stats } from '@/data/site';
 ---
 
-<section class="relative isolate overflow-hidden lg:flex lg:min-h-[100svh] lg:items-center" data-hero data-wave-area>
-  <!-- Decorative background -->
-  <div class="pointer-events-none absolute inset-0 -z-10">
-    <div class="bg-grid absolute inset-0 opacity-[0.5] [mask-image:radial-gradient(ellipse_80%_60%_at_50%_0%,black,transparent_75%)]"></div>
-    <div class="glow-accent absolute -top-40 left-1/2 size-[820px] max-w-[160vw] -translate-x-1/2 opacity-60"></div>
-    <div class="absolute -top-24 right-[8%] size-[420px] max-w-[90vw] rounded-full opacity-40 blur-3xl" style="background:radial-gradient(closest-side,rgba(45,212,191,0.18),transparent)"></div>
-    <!-- 3D particle field (scripts/hero-wave.ts); stays transparent wherever WebGL is skipped -->
-    <WaveField class="absolute inset-x-0 bottom-0 h-[72%] w-full" />
-    <div class="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-line-strong to-transparent"></div>
-  </div>
-
-  <!--
-    Three grid children so the visual can sit between the pitch and the proof
-    bar on a phone, while on lg it spans both rows as the right-hand column:
-      mobile → copy / cube / stats      lg → [copy , cube]
-                                              [stats,  ↑  ]
-  -->
-  <div class="container-app grid items-center gap-10 pt-32 pb-20 md:gap-12 md:pt-40 md:pb-28 lg:grid-cols-[1.05fr_0.95fr] lg:pb-32">
-    <!-- Copy -->
-    <div class="flex flex-col items-start" data-hero-copy>
-      <Eyebrow class="reveal">Product &amp; engineering studio · Bengaluru</Eyebrow>
-
-      <h1 class="mt-6 text-balance font-display text-[length:var(--text-hero)] font-semibold leading-[1.03] tracking-[-0.025em] text-ink" data-split="hero">
-        Custom software and <span class="text-gradient">campus technology</span>
-      </h1>
-
-      <p class="reveal mt-6 max-w-xl text-lg leading-relaxed text-muted" data-delay="2">
+<section class="bg-sun">
+  <div class="container-app grid lg:grid-cols-[1fr_1.15fr] lg:gap-14">
+    <div class="py-12 md:py-16 lg:py-24">
+      <h1 class="text-hero">Custom software and campus technology</h1>
+      <p class="mt-6 max-w-[46ch] text-xl leading-snug text-ink">
         We build applications and automate everyday work for businesses and colleges. On campus,
-        students print from their phones with PrintnFlow, take exams on
-        <a class="text-body underline" href="/products/prepzer0/">Prepzer0</a> and explore interactive lessons with
-        <a class="text-body underline" href="/products/twiddle-labs/">Twiddle Labs</a>.
+        students print from their phones with
+        <a class="underline underline-offset-4" href="/products/printnflow/">PrintnFlow</a>, take exams on
+        <a class="underline underline-offset-4" href="/products/prepzer0/">Prepzer0</a> and explore interactive
+        lessons with <a class="underline underline-offset-4" href="/products/twiddle-labs/">Twiddle Labs</a>.
       </p>
-
-      <div class="reveal mt-9 flex w-full flex-col gap-3 xs:w-auto xs:flex-row xs:flex-wrap xs:items-center" data-delay="3">
-        <Button href="/products/printnflow/" size="lg" iconRight="arrow-right" data-magnetic>See the PrintnFlow kiosk</Button>
-        <Button href="/services/custom-software-development/" size="lg" variant="secondary" data-magnetic>Custom software services</Button>
+      <div class="mt-8 flex flex-col gap-3 xs:flex-row xs:flex-wrap">
+        <Button href="/contact/">Start a project</Button>
+        <Button href="/products/printnflow/" variant="secondary">See the printing kiosk</Button>
       </div>
     </div>
 
-    <!-- Signature visual: the brand mark, SVG everywhere and WebGL where it's free -->
-    <div
-      class="reveal relative mx-auto w-full max-w-[15rem] sm:max-w-xs md:max-w-md lg:row-span-2 lg:max-w-none"
-      data-delay="2"
-    >
-      <div data-hero-mark>
-        <CubeModel />
-      </div>
-    </div>
-
-    <!-- Stat proof bar -->
-    <dl class="reveal grid w-full max-w-lg grid-cols-2 gap-x-8 gap-y-6 border-t border-line pt-8 sm:grid-cols-4" data-delay="4">
-      {stats.map((s) => (
-        <div class="flex flex-col gap-1">
-          <dt class="order-2 text-xs text-faint">{s.label}</dt>
-          <dd class="order-1 font-display text-2xl font-semibold tabular-nums text-ink" data-count>{s.value}</dd>
-        </div>
-      ))}
-    </dl>
-  </div>
-
-  <!-- Scroll cue -->
-  <div class="pointer-events-none absolute bottom-7 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 lg:flex" aria-hidden="true">
-    <span class="font-mono text-[0.6rem] uppercase tracking-[0.3em] text-dim">Scroll</span>
-    <span class="scroll-cue relative block h-10 w-px overflow-hidden bg-line"></span>
+    <figure class="-mx-5 sm:mx-0 lg:self-center lg:py-12">
+      <Picture
+        src={asset('/images/products/printnflow/kiosk-students.jpg')}
+        alt="Four students next to the PrintnFlow kiosk at BMSIT&M, one holding a freshly printed document"
+        formats={['avif', 'webp']}
+        widths={[480, 640, 820]}
+        sizes="(min-width: 1024px) 620px, 100vw"
+        loading="eager"
+        fetchpriority="high"
+        class="h-auto w-full"
+      />
+      <figcaption class="px-5 py-3 text-base text-ink sm:px-0">
+        Our first printing kiosk, on the ground floor at BMSIT&amp;M in Bengaluru.
+      </figcaption>
+    </figure>
   </div>
 </section>
 
-<style>
-  .scroll-cue::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to bottom, transparent, var(--color-accent));
-    animation: scroll-cue 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
-  }
-  @keyframes scroll-cue {
-    0% { transform: translateY(-100%); }
-    100% { transform: translateY(100%); }
-  }
-</style>
+<section class="container-app pt-12 lg:pt-16" aria-label="In numbers">
+  {/* dt before dd keeps the term/definition pairing; `order` flips them visually. */}
+  <dl class="grid grid-cols-2 gap-x-8 gap-y-8 lg:grid-cols-4">
+    {stats.map((s) => (
+      <div class="flex flex-col border-t-2 border-ink pt-3">
+        <dt class="order-2 text-muted">{s.label}</dt>
+        <dd class="order-1 text-4xl font-bold text-ink md:text-5xl">{s.value}</dd>
+      </div>
+    ))}
+  </dl>
+</section>

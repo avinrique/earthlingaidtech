@@ -108,10 +108,6 @@ const jsonLd = {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 
-    {/* Arms the scroll-reveal styles before first paint. Everything stays
-        visible if this never runs — see the `.js .reveal` rules in global.css. */}
-    <script is:inline>document.documentElement.classList.add('js');</script>
-
     <Fonts />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -121,8 +117,8 @@ const jsonLd = {
         risks the noindex being carried to the target. */}
     {!noindex && <link rel="canonical" href={canonical} />}
     <meta name="generator" content={Astro.generator} />
-    <meta name="theme-color" content="#0B0D10" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#FFFFFF" />
+    <meta name="color-scheme" content="light" />
 
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
@@ -155,91 +151,20 @@ const jsonLd = {
   <body>
     <a
       href="#main"
-      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:font-semibold focus:text-on-accent"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-ink focus:px-4 focus:py-2 focus:font-semibold focus:text-white"
     >
       Skip to content
     </a>
-
-    <div class="grain" aria-hidden="true"></div>
-    <div class="scroll-progress" aria-hidden="true"></div>
 
     <Header />
 
     {/* tabindex="-1" so the skip link actually moves focus. Without it Safari
         scrolls to #main but leaves focus in the header, and the next Tab drops
         the user back at the top of the nav. */}
-    <main id="main" tabindex="-1" class="focus:outline-none">
+    <main id="main" tabindex="-1" class="pt-[var(--header-h)] focus:outline-none">
       <slot />
     </main>
 
     <Footer />
-
-    <script>
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const hasIO = 'IntersectionObserver' in window;
-
-      // ---- Scroll-reveal: progressively show .reveal elements as they enter view.
-      const els = document.querySelectorAll<HTMLElement>('.reveal');
-      if (reduce || !hasIO) {
-        els.forEach((el) => el.classList.add('is-visible'));
-      } else {
-        const io = new IntersectionObserver(
-          (entries, obs) => {
-            entries.forEach((entry) => {
-              if (!entry.isIntersecting) return;
-              const el = entry.target as HTMLElement;
-              obs.unobserve(el);
-              // Promote for the duration of the transition only. A permanent
-              // will-change would keep a compositor layer alive for every
-              // revealed element on the page.
-              el.style.willChange = 'opacity, transform';
-              el.classList.add('is-visible');
-              el.addEventListener(
-                'transitionend',
-                () => { el.style.willChange = ''; },
-                { once: true },
-              );
-            });
-          },
-          { rootMargin: '0px 0px -10% 0px', threshold: 0.1 },
-        );
-        els.forEach((el) => io.observe(el));
-      }
-
-      // ---- Marquees: an infinite animation off-screen still burns compositor
-      // frames (and battery). Park each row while it is out of view.
-      const marquees = document.querySelectorAll<HTMLElement>('[data-marquee]');
-      if (marquees.length && hasIO && !reduce) {
-        const mio = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              entry.target.toggleAttribute('data-paused', !entry.isIntersecting);
-            });
-          },
-          { rootMargin: '150px' },
-        );
-        marquees.forEach((el) => mio.observe(el));
-      }
-
-      // ---- Motion layer (GSAP, SplitText, Lenis): a lazy chunk, never loaded for reduced
-      // motion. Split headings start hidden (global.css) so their words can rise in; if the
-      // chunk fails or is slow, show them as plain text rather than leave a gap.
-      const showSplit = () =>
-        document.querySelectorAll('[data-split]').forEach((el) => el.setAttribute('data-split-ready', ''));
-      if (reduce) {
-        showSplit();
-      } else {
-        const safety = window.setTimeout(showSplit, 2500);
-        import('@/scripts/motion')
-          .then((m) => {
-            m.initMotion(); // throws → the catch below shows the headings
-            window.clearTimeout(safety);
-          })
-          .catch(() => {
-            window.clearTimeout(safety);
-            showSplit();
-          });
-      }
-    </script>
   </body>
 </html>

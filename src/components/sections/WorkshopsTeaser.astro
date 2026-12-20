@@ -1,64 +1,31 @@
 ---
-import Eyebrow from '../Eyebrow.astro';
-import { Icon } from 'astro-icon/components';
 import { Picture } from 'astro:assets';
 import { asset } from '@/lib/images';
 import { workshops } from '@/data/site';
 ---
 
-<section class="py-16 md:py-20">
-  <div class="container-app">
-    <div class="reveal relative overflow-hidden rounded-3xl border border-line bg-surface/40 p-4 md:p-6">
-      <div class="bg-grid pointer-events-none absolute inset-0 opacity-40 [mask-image:radial-gradient(ellipse_70%_80%_at_100%_0%,black,transparent)]"></div>
-      <div class="glow-accent pointer-events-none absolute -left-20 bottom-0 size-80 opacity-40"></div>
-
-      <div class="relative grid gap-6 lg:grid-cols-[0.9fr_1fr] lg:items-stretch">
-        <div class="flex flex-col justify-between p-4 md:p-6">
-          <div class="max-w-xl">
-          <Eyebrow tone="teal">Workshops &amp; training</Eyebrow>
-          <h2 class="mt-5 text-section">Training students with the same stack we ship.</h2>
-          <p class="mt-4 text-muted">
-            Lab-first workshops for colleges and institutions across web, agentic AI, cloud,
-            DevOps, security, Linux, and blockchain.
-          </p>
-          </div>
-
-          <div class="mt-6 flex flex-wrap gap-2">
-            {workshops.tracks.slice(0, 7).map((t) => (
-              <span class="rounded-full border border-line bg-white/[0.02] px-3 py-1.5 text-sm text-muted">{t.title}</span>
-            ))}
-          </div>
-
-          <a href="/workshops/" class="group mt-7 inline-flex items-center gap-2 font-medium text-accent">
-            See workshop programs
-            <Icon name="lucide:arrow-right" class="size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-          </a>
-        </div>
-
-        <div class="grid gap-3 sm:grid-cols-[1fr_0.7fr]">
-          <div class="overflow-hidden rounded-2xl border border-line bg-canvas" data-parallax-frame>
-            <Picture
-              src={asset('/images/workshops/ws-7.jpg')}
-              alt="Earthling Aidtech workshop session with students in a computer lab"
-              formats={['avif', 'webp']}
-              widths={[400, 700, 1000]}
-              sizes="(min-width: 1024px) 380px, (min-width: 640px) 55vw, 100vw"
-              loading="lazy"
-              decoding="async"
-              class="aspect-[4/3] h-full w-full object-cover"
-              data-parallax
-            />
-          </div>
-          <dl class="grid grid-cols-2 gap-3 sm:grid-cols-1">
-            {workshops.stats.map((s) => (
-              <div class="flex flex-col justify-center rounded-2xl border border-line bg-canvas/50 p-4">
-                <dt class="order-2 text-xs text-faint">{s.label}</dt>
-                <dd class="order-1 font-display text-2xl font-semibold tabular-nums text-ink" data-count>{s.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </div>
+<section class="section-y">
+  <div class="container-app grid items-end gap-x-12 gap-y-8 lg:grid-cols-[1fr_1.5fr]">
+    <div>
+      <h2 class="text-section">We also teach</h2>
+      <p class="mt-5 max-w-[48ch]">
+        We run lab workshops at colleges, so far at {workshops.institutions.join(' and ')}. Students
+        spend the session at a machine, building the thing we are explaining.
+      </p>
+      <ul class="mt-6 columns-2 gap-8 font-semibold text-ink">
+        {workshops.tracks.map((t) => <li class="py-0.5">{t.title}</li>)}
+      </ul>
+      <p class="mt-6"><a href="/workshops/" class="link">See the workshops</a></p>
     </div>
+    <Picture
+      src={asset('/images/workshops/ws-8.jpg')}
+      alt="Students at their workstations during a workshop, with instructors at the front of the lab"
+      formats={['avif', 'webp']}
+      widths={[480, 800, 1200, 1600]}
+      sizes="(min-width: 1024px) 700px, 100vw"
+      loading="lazy"
+      decoding="async"
+      class="aspect-[3/2] w-full object-cover"
+    />
   </div>
 </section>

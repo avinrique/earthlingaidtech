@@ -1,7 +1,6 @@
 ---
 import { Icon } from 'astro-icon/components';
 import CubeLogo from './CubeLogo.astro';
-import Button from './Button.astro';
 import { nav, site } from '@/data/site';
 
 const trim = (p: string) => p.replace(/\/$/, '') || '/';
@@ -12,100 +11,64 @@ const isActive = (rawHref: string) => {
 };
 ---
 
-<header id="site-header" class="fixed inset-x-0 top-0 z-50 transition-all duration-300">
-  {/* `relative z-50` keeps the bar — and therefore the ✕ toggle — painted above
-      the z-40 mobile panel. Without it the open menu covers its own close
-      button and the only way out is picking a nav link. */}
-  <div class="container-app relative z-50">
-    <div
-      id="header-bar"
-      class="mt-3 flex h-14 items-center justify-between rounded-full border border-transparent px-3 pl-4 transition-all duration-300 sm:h-15"
-    >
-      <a href="/" class="flex items-center gap-2.5 rounded-full" aria-label={`${site.name} — home`}>
-        <CubeLogo size={30} decorative />
-        <span class="font-display text-[0.98rem] font-semibold tracking-tight text-ink">
-          Earthling<span class="text-accent">AidTech</span>
-        </span>
-      </a>
+<header id="site-header" class="fixed inset-x-0 top-0 z-50 border-b border-ink bg-canvas">
+  {/* `relative z-50` keeps the bar, and so the close button, above the z-40 mobile panel. */}
+  <div class="container-app relative z-50 flex h-[calc(var(--header-h)-1px)] items-center justify-between gap-6 bg-canvas">
+    <a href="/" class="flex items-center gap-2.5 text-xl font-bold text-ink" aria-label={`${site.name}, home`}>
+      <CubeLogo size={32} decorative />
+      <span>{site.name}</span>
+    </a>
 
-      <!-- Desktop nav -->
-      <nav class="hidden items-center gap-1 md:flex" aria-label="Primary" data-nav>
-        {nav.map((link) => (
-          <a
-            href={link.href}
-            aria-current={isActive(link.href) ? 'page' : undefined}
-            class:list={[
-              'rounded-full px-3.5 py-2 text-sm font-medium transition-colors duration-200',
-              isActive(link.href) ? 'text-ink' : 'text-muted hover:text-ink',
-            ]}
-          >
-            {link.label}
-          </a>
-        ))}
-      </nav>
-
-      <div class="flex items-center gap-2">
-        <div class="hidden md:block">
-          <Button href="/contact/" size="md" iconRight="arrow-up-right" data-magnetic>Start a project</Button>
-        </div>
-        <!-- Mobile toggle -->
-        <button
-          id="menu-toggle"
-          type="button"
-          class="grid size-11 place-items-center rounded-full text-ink transition-colors hover:bg-white/5 md:hidden"
-          aria-label="Open menu"
-          aria-expanded="false"
-          aria-controls="mobile-menu"
+    <nav class="hidden items-center gap-7 md:flex" aria-label="Primary">
+      {nav.map((link) => (
+        <a
+          href={link.href}
+          aria-current={isActive(link.href) ? 'page' : undefined}
+          class:list={[
+            'border-b-[3px] py-1 font-medium text-ink',
+            isActive(link.href) ? 'border-sun' : 'border-transparent hover:border-ink',
+          ]}
         >
-          <Icon name="lucide:menu" class="menu-open size-6" aria-hidden="true" />
-          <Icon name="lucide:x" class="menu-close hidden size-6" aria-hidden="true" />
-        </button>
-      </div>
-    </div>
+          {link.label}
+        </a>
+      ))}
+    </nav>
+
+    <button
+      id="menu-toggle"
+      type="button"
+      class="-mr-2 grid size-11 place-items-center text-ink md:hidden"
+      aria-label="Open menu"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+    >
+      <Icon name="lucide:menu" class="menu-open size-7" aria-hidden="true" />
+      <Icon name="lucide:x" class="menu-close hidden size-7" aria-hidden="true" />
+    </button>
   </div>
 
-  <!-- Mobile menu.
-       `100dvh` rather than `inset-0`: on iOS Safari a fixed full-inset overlay
-       is measured against the *large* viewport, so the bottom CTA hides behind
-       the URL bar. The panel is opaque instead of backdrop-blurred — a
-       full-screen backdrop-filter is the single most expensive thing you can
-       animate on a mid-tier phone, and at this opacity nothing shows through
-       anyway. -->
-  <div
-    id="mobile-menu"
-    class="invisible fixed inset-x-0 top-0 z-40 h-[100dvh] translate-y-[-8px] overflow-hidden opacity-0 transition-[opacity,transform,visibility] duration-300 md:hidden"
-  >
-    <div class="absolute inset-0 bg-canvas-deep"></div>
-    <div class="glow-accent pointer-events-none absolute -top-32 left-1/2 size-[520px] -translate-x-1/2 opacity-40"></div>
+  {/* `100dvh`, not `inset-0`: iOS Safari measures a fixed overlay against the large viewport
+      and would hide the last link behind the URL bar. */}
+  <div id="mobile-menu" class="invisible fixed inset-x-0 top-0 z-40 h-[100dvh] bg-canvas md:hidden">
     <nav
-      class="container-app relative flex h-full flex-col overflow-y-auto overscroll-contain pt-24 pb-[max(2.5rem,env(safe-area-inset-bottom))]"
+      class="container-app flex h-full flex-col overflow-y-auto overscroll-contain pt-24 pb-[max(2rem,env(safe-area-inset-bottom))]"
       aria-label="Mobile"
     >
-      <div class="flex flex-col">
-        {nav.map((link) => (
-          <a
-            href={link.href}
-            aria-current={isActive(link.href) ? 'page' : undefined}
-            class:list={[
-              'flex items-center justify-between border-b border-line py-4 font-display text-2xl font-medium transition-colors',
-              isActive(link.href) ? 'text-accent' : 'text-ink hover:text-accent',
-            ]}
-          >
-            {link.label}
-            <Icon name="lucide:arrow-up-right" class="size-5 text-faint" aria-hidden="true" />
-          </a>
-        ))}
-      </div>
-      <div class="mt-auto flex flex-col gap-3 pt-10">
-        <Button href="/contact/" size="lg" iconRight="arrow-right" class="w-full">Start a project</Button>
-        <a href={`mailto:${site.email}`} class="py-2 text-center text-sm text-faint">{site.email}</a>
-      </div>
+      {nav.map((link) => (
+        <a
+          href={link.href}
+          aria-current={isActive(link.href) ? 'page' : undefined}
+          class="border-b border-line py-3 text-3xl font-bold text-ink aria-[current=page]:border-ink"
+        >
+          {link.label}
+        </a>
+      ))}
+      <a href={`mailto:${site.email}`} class="mt-auto pt-8 text-ink underline">{site.email}</a>
     </nav>
   </div>
 </header>
 
 <script>
-  const bar = document.getElementById('header-bar');
   const toggle = document.getElementById('menu-toggle');
   const menu = document.getElementById('mobile-menu');
   const openIcon = document.querySelector('.menu-open');
@@ -115,27 +78,6 @@ const isActive = (rawHref: string) => {
   const behind = [document.getElementById('main'), document.querySelector('footer')].filter(
     Boolean,
   ) as HTMLElement[];
-
-  // ---- Scroll-aware header chrome. rAF-throttled: the raw scroll event fires
-  // far more often than the class can actually change.
-  let ticking = false;
-  const applyChrome = () => {
-    ticking = false;
-    if (!bar) return;
-    bar.classList.toggle('glass', window.scrollY > 12);
-    bar.classList.toggle('border-line', window.scrollY > 12);
-    bar.classList.toggle('shadow-[0_8px_30px_rgba(0,0,0,0.4)]', window.scrollY > 12);
-  };
-  applyChrome();
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(applyChrome);
-    },
-    { passive: true },
-  );
 
   // ---- Mobile menu
   let open = false;
@@ -151,8 +93,6 @@ const isActive = (rawHref: string) => {
     open = next;
 
     menu.classList.toggle('invisible', !open);
-    menu.classList.toggle('opacity-0', !open);
-    menu.classList.toggle('translate-y-[-8px]', !open);
     openIcon?.classList.toggle('hidden', open);
     closeIcon?.classList.toggle('hidden', !open);
     toggle.setAttribute('aria-expanded', String(open));

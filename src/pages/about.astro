@@ -1,101 +1,79 @@
 ---
-import Eyebrow from '@/components/Eyebrow.astro';
+import { Picture } from 'astro:assets';
 import Base from '@/layouts/Base.astro';
 import PageHeader from '@/components/PageHeader.astro';
+import { asset } from '@/lib/images';
 import { companyProof, leadership, site } from '@/data/site';
 ---
 
 <Base
   title="About"
-  description="Earthling Aidtech operates at the convergence of advanced engineering and applied intelligence — a product company and a technology partner building for real-world impact."
+  description="Earthling Aidtech is a software and hardware company registered in Nepal and working from Bengaluru. We run our own products and build software for clients."
 >
   <PageHeader
-    eyebrow="About us"
-    title="At the convergence of <span class='text-gradient'>engineering &amp; intelligence</span>"
-    subtitle={`${site.shortName} builds intelligent systems across EdTech, agentic AI, robotics, embedded systems, and software engineering — for institutions, organizations, and enterprises.`}
-    ghost="About us"
+    title="A small engineering company from Biratnagar and Bengaluru"
+    subtitle="We make our own products for colleges, build software and hardware for clients, and teach workshops on the tools we use."
   />
 
-  <!-- Story -->
-  <section class="py-20 md:py-28">
-    <div class="container-app grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
-      <div class="lg:sticky lg:top-28 lg:self-start">
-        <h2 class="text-section" data-split>Who we are</h2>
+  <section class="section-y">
+    <div class="container-app grid items-start gap-x-14 gap-y-10 lg:grid-cols-2">
+      <div class="max-w-[58ch] space-y-5 text-xl leading-normal">
+        <p>
+          Some of what we do is our own. Prepzer0 runs exams, PrintnFlow prints documents on
+          campus, and Twiddle Labs turns lecture slides into lessons students can play with.
+        </p>
+        <p>
+          The rest is client work: web and mobile apps, automation, AI agents, search and the
+          occasional piece of hardware.
+        </p>
+        <p>
+          We also keep a few research projects going in robotics, AI agents and how people talk to
+          machines. The information robot came out of that.
+        </p>
       </div>
-      <div class="flex max-w-[65ch] flex-col gap-6 text-xl leading-relaxed text-body md:text-2xl md:leading-snug">
-        <p data-scrub>
-          {site.shortName} operates at the convergence of advanced engineering and applied
-          intelligence. Our work spans scalable EdTech platforms, autonomous AI systems, intelligent
-          hardware, and custom-built software solutions.
-        </p>
-        <p data-scrub>
-          We function both as a <span class="text-body">product company</span> and a
-          <span class="text-body">technology partner</span> — delivering solutions that are
-          practical, future-ready, and execution-focused.
-        </p>
-        <p data-scrub>
-          Alongside product development and client delivery, we actively engage in research and
-          development to explore emerging technologies and push the boundaries of intelligent
-          systems.
-        </p>
+      <Picture
+        src={asset('/images/workshops/ws-2.jpg')}
+        alt="Instructors at the front of a computer lab while students follow along on their machines"
+        formats={['avif', 'webp']}
+        widths={[480, 800, 1200]}
+        sizes="(min-width: 1024px) 580px, 100vw"
+        loading="lazy"
+        class="aspect-[4/3] w-full object-cover"
+      />
+    </div>
+  </section>
+
+  <section class="section-y bg-surface">
+    <div class="container-app">
+      <h2 class="text-section">Who runs it</h2>
+      <div class="mt-10 grid gap-x-14 gap-y-10 md:grid-cols-2">
+        {leadership.map((person) => (
+          <article class="border-t-2 border-ink pt-5">
+            <h3 class="text-3xl">{person.name}</h3>
+            <p class="font-semibold text-ink">{person.role}</p>
+            <p class="mt-3 max-w-[52ch]">{person.body}</p>
+          </article>
+        ))}
       </div>
     </div>
   </section>
 
-  <!-- Leadership & registration -->
-  <section class="py-8 md:py-14">
-    <div class="container-app grid gap-6 lg:grid-cols-[1fr_0.9fr] lg:gap-8">
-      <div class="reveal rounded-3xl border border-line bg-surface/30 p-8 md:p-10">
-        <Eyebrow tone="teal" as="p">Leadership</Eyebrow>
-        <h2 class="mt-4 text-section">Founder-led engineering</h2>
-        <div class="mt-8 grid gap-4 sm:grid-cols-2">
-          {leadership.map((person, i) => (
-            <article
-              class="relative rounded-2xl border border-line bg-canvas/35 p-5"
-              data-delay={i + 1}
-              data-tilt="6"
-            >
-              <h3 class="text-xl">{person.name}</h3>
-              <p class="mt-1 font-mono text-xs uppercase tracking-[0.18em] text-accent-bright">
-                {person.role}
-              </p>
-              <p class="mt-4 text-sm leading-relaxed text-muted">{person.body}</p>
-            </article>
-          ))}
-        </div>
-      </div>
-
-      <aside class="reveal rounded-3xl border border-line bg-surface/30 p-8 md:p-10" data-delay="1">
-        <Eyebrow tone="amber" as="p">Company record</Eyebrow>
-        <h2 class="mt-4 text-section">Registered and operating across two bases</h2>
-        <p class="mt-4 text-muted">
-          {site.legalName} is incorporated with the Office of the Company Registrar, Government of
-          Nepal, and operates with an active Bengaluru presence at BMSIT BICEP.
-        </p>
-        <dl class="mt-8 grid gap-3 sm:grid-cols-2">
-          {companyProof.map((item) => (
-            <div class="rounded-2xl border border-line bg-canvas/35 p-4">
-              <dt class="font-mono text-[0.68rem] uppercase tracking-[0.16em] text-faint">{item.label}</dt>
-              <dd class="mt-2 font-display text-xl font-semibold text-ink">{item.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </aside>
+  <section class="section-y">
+    <div class="container-app grid gap-x-14 gap-y-8 lg:grid-cols-[1fr_1.7fr]">
+      <h2 class="text-section">Company details</h2>
+      <dl class="border-t border-line">
+        {[
+          { label: 'Legal name', value: site.legalName },
+          { label: 'Registered with', value: 'Office of the Company Registrar, Government of Nepal' },
+          ...companyProof,
+          ...site.offices.map((o) => ({ label: o.label, value: o.address })),
+        ].map((item) => (
+          <div class="grid gap-x-8 border-b border-line py-3 sm:grid-cols-[12rem_1fr]">
+            <dt class="text-muted">{item.label}</dt>
+            <dd class="font-semibold text-ink">{item.value}</dd>
+          </div>
+        ))}
+      </dl>
     </div>
   </section>
-
-  <!-- Vision -->
-  <section class="py-8 md:py-12">
-    <div class="container-narrow">
-      <div class="reveal relative overflow-hidden rounded-3xl border border-line bg-surface/40 p-8 text-center md:p-14">
-        <div class="glow-accent pointer-events-none absolute left-1/2 top-0 size-80 -translate-x-1/2 opacity-50"></div>
-        <Eyebrow center as="p">Our vision</Eyebrow>
-        <p class="relative mt-6 font-display text-2xl font-medium leading-snug text-ink md:text-4xl" data-scrub>
-          To responsibly design intelligent systems that enhance human capability, modernize
-          education, and advance the integration of AI into both digital and physical environments.
-        </p>
-      </div>
-    </div>
-  </section>
-
 </Base>
