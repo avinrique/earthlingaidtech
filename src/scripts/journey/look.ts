@@ -88,12 +88,12 @@ const SHADES: Record<string, {
   logo: number[]; big: number[]; air?: number[]; line: number; lineGain: number; deep: number[];
   wait: number; orb: number; gloss: number; cells: number; etch: number; calm: number;
 }> = {
-  outer: { logo: [0x262b33, 0x1f2d41, 0x13161c], big: [0x252c38, 0x1a2029, 0x11151c], air: [0x2f394a, 0x212a37, 0x161c26], line: BLUE, lineGain: 1, deep: [150, 250], wait: 1.3, orb: 0.22, gloss: 0.42, cells: 10, etch: 0.3, calm: 0.5 },
-  middle: { logo: [0x4d6688, 0x2a3850, 0x151d2f], big: [0x2b3649, 0x1c2535, 0x121825], line: 0x6fb4ff, lineGain: 0.9, deep: [56, 95], wait: 0.0, orb: 0.14, gloss: 0.4, cells: 8, etch: 0.5, calm: 0.3 },
+  outer: { logo: [0x2a2e35, 0x1c2029, 0x111318], big: [0x252c38, 0x1a2029, 0x11151c], air: [0x2f394a, 0x212a37, 0x161c26], line: BLUE, lineGain: 1, deep: [150, 250], wait: 1.3, orb: 0.22, gloss: 0.42, cells: 10, etch: 0.3, calm: 0.5 },
+  middle: { logo: [0x4a6283, 0x2d3b53, 0x1c2638], big: [0x2b3649, 0x1c2535, 0x121825], line: 0x6fb4ff, lineGain: 0.9, deep: [56, 95], wait: 0.0, orb: 0.14, gloss: 0.4, cells: 8, etch: 0.5, calm: 0.3 },
   // Presenting, the core is midnight sapphire (0x294685 over 0x0a1c3d, dimmed to ~0.6): the
   // tones below are that, allowing for the falloff and key light that are added on top.
   // In flight it keeps the brand blue (`air`) and only darkens as its photos come up.
-  core: { logo: [0x2a6aff, 0x1556f2, 0x0937b8], big: [0x132244, 0x0e1a38, 0x0a142c], air: [0x2a4f9a, 0x1f3f80, 0x173062], line: 0xcfe6ff, lineGain: 0.42, deep: [46, 74], wait: -0.42, orb: 0.8, gloss: 0.42, cells: 6, etch: 1.7, calm: 0 },
+  core: { logo: [0x2a66ff, 0x1250f0, 0x0a37b4], big: [0x132244, 0x0e1a38, 0x0a142c], air: [0x2a4f9a, 0x1f3f80, 0x173062], line: 0xcfe6ff, lineGain: 0.42, deep: [46, 74], wait: -0.42, orb: 0.8, gloss: 0.42, cells: 6, etch: 1.7, calm: 0 },
 };
 
 /** Bloom strength at rest. Only light above white reaches it. */
@@ -243,6 +243,7 @@ export function createLook(canvas: HTMLCanvasElement, shots: Shot[][]): Look {
         uEtch: { value: shade.etch },
         uGloss: { value: 0 },
         uScreen: { value: 0 },
+        uFlat: { value: 1 },
         uOrb: { value: new THREE.Vector4(0, 0, 0, 1) },
         uOrbCol: { value: new THREE.Color(0, 0, 0) },
         uShade: { value: 0 },
@@ -489,6 +490,7 @@ export function createLook(canvas: HTMLCanvasElement, shots: Shot[][]): Look {
         u.uGlow.value = (i === 2 ? 0.06 - 0.025 * deep : 0.13 + 0.02 * big) * (1 + 0.8 * surge) * (1 - 0.42 * photo) * (1 - 0.65 * crisp);
         u.uReach.value = 1 - 0.45 * photo;
         u.uScreen.value = photo;
+        u.uFlat.value = smoothstep(0.5, 1, crisp);
         u.uGloss.value = shade.gloss * (0.45 + 0.55 * Math.max(deep, wait)) * (1 - 0.8 * crisp);
         u.uCentre.value.set(g.position.x, g.position.y, g.position.z, p.side * s.scale[i]);
         u.uCoreCol.value.copy(coreCol).multiplyScalar(i === 2 ? 0 : 1 - 0.8 * crisp);

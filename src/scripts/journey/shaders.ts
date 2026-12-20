@@ -74,6 +74,7 @@ export const FACE_FRAG = /* glsl */ `
   uniform float uEtch;     // and how strongly it shows
   uniform float uGloss;    // strength of the soft reflection
   uniform float uScreen;   // 0..1: this piece is showing its photos
+  uniform float uFlat;     // 0..1: seated in the logo: flat, matte faces like the original mark
   uniform vec4 uOrb;       // light held inside: world centre (xyz) and radius (w)
   uniform vec3 uOrbCol;    // its colour and gain (black = none)
   uniform float uShade;    // how much the body darkens away from that light
@@ -190,6 +191,15 @@ export const FACE_FRAG = /* glsl */ `
     col += uCoreCol * halo;
     col += uEdgeCol * uLine * line * (1.0 + 5.0 * wave + 1.2 * spill);
     col += uGlowCol * 0.05 * wave;
+
+    // Seated in the logo it is the mark itself, drawn the way the original site drew it: each
+    // face one flat colour, a dark seam where faces meet with only a trace of blue in it, and
+    // the light coming from what runs along the edges, not from the faces.
+    vec3 flat_ = base * (1.0 - 0.45 * pit);
+    flat_ = mix(flat_, vec3(0.004, 0.005, 0.008), 0.55 * line);
+    flat_ += uEdgeCol * line * (0.1 + 5.0 * wave + 1.2 * spill);
+    flat_ += uGlowCol * (0.22 * spill + uGlow * glow * 2.5 * wave);
+    col = mix(col, flat_, uFlat);
 
     gl_FragColor = vec4(min(col, vec3(24.0)), 1.0);
   }
